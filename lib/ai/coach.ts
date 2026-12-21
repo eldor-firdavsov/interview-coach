@@ -6,7 +6,7 @@ import { questionsPrompt, reportPrompt, scorePrompt, type Prompt } from './promp
 import { getModels, type NamedModel } from './providers'
 export { weakest } from './weakest'
 import {
-  AnswerScoreSchema, QuestionSetSchema, ReportSchema,
+  AnswerScoreSchema, QuestionSetSchema, ReportSchema, safePartial,
   type QuestionType, type Report, type RoleLevel,
 } from './schemas'
 
@@ -66,7 +66,7 @@ export async function* streamReport(
         const next = await untilAborted(partials.next(), signal)
         if (next.done) break
         shown = true
-        yield { type: 'partial', report: next.value }
+        yield { type: 'partial', report: safePartial(next.value) }
       }
       if (streamError) throw streamError
       yield { type: 'done', report: ReportSchema.parse(await untilAborted(Promise.resolve(result.output), signal)) }

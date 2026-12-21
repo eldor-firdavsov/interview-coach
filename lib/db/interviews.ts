@@ -35,8 +35,9 @@ export async function startInterview(
     if (created.error) throw created.error
     return { ok: true, id: created.data }
   } catch (error) {
-    await db.rpc('release_session', { p_usage_id: reservation.data })
+    // Any other failure keeps the slot. Otherwise, repeating it would give unlimited AI calls.
     if (!(error instanceof AllProvidersFailedError)) throw error
+    await db.rpc('release_session', { p_usage_id: reservation.data })
     console.error(error.message)
     return { ok: false, error: 'busy' }
   }
@@ -71,7 +72,8 @@ export async function listInterviews(db: SupabaseClient): Promise<InterviewSumma
 }
 
 export type SubmitResult =
-  | { ok: true; score: number; tip: string }
+  /** `text` is the answer that was scored, which may be an earlier one. */
+  | { ok: true; text: string; score: number; tip: string }
   | { ok: false; error: 'not_found' | 'out_of_order' | 'scoring_failed' }
 
 const UNIQUE_VIOLATION = '23505'
@@ -85,7 +87,9 @@ export async function submitAnswer(
 ): Promise<SubmitResult> {
   const question = interview.questions.find(q => q.id === questionId)
   if (!question) return { ok: false, error: 'not_found' }
-  if (question.answer?.score != null) return { ok: true, score: question.answer.score, tip: question.answer.tip ?? '' }
+  if (question.answer?.score != null) {
+    return { ok: true, text: question.answer.text, score: question.answer.score, tip: question.answer.tip ?? '' }
+  }
   if (question.position !== currentPosition(interview)) return { ok: false, error: 'out_of_order' }
 
   const inserted = await db.from('answers').insert({ question_id: questionId, answer_text: text })
@@ -100,7 +104,7 @@ export async function submitAnswer(
   let answer = text
   if (inserted.error) {
     const stored = await readStored()
-    if (stored.score !== null) return { ok: true, score: stored.score, tip: stored.tip ?? '' }
+    if (stored.score !== null) return { ok: true, text: stored.answer_text, score: stored.score, tip: stored.tip ?? '' }
     answer = stored.answer_text
   }
 
@@ -113,7 +117,7 @@ export async function submitAnswer(
     const saved = await db.from('answers').update({ ...value, provider }).eq('question_id', questionId).select('score, tip').maybeSingle()
     if (saved.error) throw saved.error
     const final = saved.data ?? (await readStored())
-    return { ok: true, score: final.score!, tip: final.tip ?? '' }
+    return { ok: true, text: answer, score: final.score!, tip: final.tip ?? '' }
   } catch (error) {
     if (!(error instanceof AllProvidersFailedError)) throw error
     console.error(error.message)

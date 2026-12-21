@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { InterviewRunner } from '@/components/interview-runner'
-import { createServerSupabase } from '@/lib/db/client-server'
+import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { getInterview } from '@/lib/db/interviews'
 import { currentPosition } from '@/lib/db/types'
 
@@ -11,7 +11,9 @@ export const instant = false
 
 export default async function InterviewPage({ params }: PageProps<'/interview/[id]'>) {
   const { id } = await params
-  const interview = await getInterview(await createServerSupabase(), id)
+  const db = await createServerSupabase()
+  // Without a session the database refuses the query instead of returning nothing.
+  const interview = (await getUser(db)) && await getInterview(db, id)
   if (!interview) notFound()
   const position = currentPosition(interview)
   if (position === null) redirect(`/interview/${id}/report`)

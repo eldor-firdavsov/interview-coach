@@ -57,14 +57,16 @@ You need Node 24 or later and a free Supabase project.
 
 1. `npm install`
 2. `cp .env.example .env.local`, then fill it in. Set `AI_MOCK=1` to work without AI keys.
-3. In Supabase Auth, turn on **anonymous sign-ins** and **manual linking**, and add `http://localhost:3000/auth/callback` as a redirect URL.
+3. In Supabase Auth, turn on **anonymous sign-ins** and **manual linking**, leave **Confirm email** on, and add `http://localhost:3000/auth/callback` as a redirect URL.
 4. Run `supabase/migrations/0001_init.sql` in the SQL editor.
 5. `npm run dev`
+
+To run without a Supabase account, use a local one instead of steps 3 and 4: `npx supabase@3.7.0 start`, then copy the URL and keys it prints into `.env.local`. It needs Docker. On Apple silicon, `SUPABASE_EXPERIMENTAL_STACK_ENABLED=1` in front of the command works without it. Set `NEXT_PUBLIC_EMAIL_SIGNIN=1` to sign in by email; messages arrive at `http://127.0.0.1:54324`.
 
 | Command | What it does |
 |---|---|
 | `npm test` | Unit tests, plus security and limit tests on an in-memory Postgres |
-| `npm run e2e` | The whole flow in a browser. Needs a build and a Supabase project, with `AI_MOCK=1` |
+| `npm run e2e` | The whole flow in a browser, including sign-in. Needs a build and a local Supabase, with `AI_MOCK=1` and `NEXT_PUBLIC_EMAIL_SIGNIN=1` |
 | `npm run check-models` | Checks that each configured AI model can produce every output shape |
 
 ## Next

@@ -50,6 +50,13 @@ describe('streamReport', () => {
     expect(events.at(-1)).toEqual({ type: 'done', report: REPORT })
   })
 
+  test('never shows parts with the wrong shape', async () => {
+    const bad = JSON.stringify({ verdict: { a: 1 }, overallScore: 42, strengths: [{ point: 'a' }, 'fine'], weakSpots: 'none', extra: 1 })
+    const events = await collect([streaming('gemini', [bad]), streaming('groq', pieces)])
+    expect(events[0]).toEqual({ type: 'partial', report: { strengths: ['fine'] } })
+    expect(events.at(-1)).toEqual({ type: 'done', report: REPORT })
+  })
+
   test('starts over when a finished report is invalid', async () => {
     const bad = JSON.stringify({ ...REPORT, overallScore: 42 })
     const events = await collect([streaming('gemini', [bad]), streaming('groq', pieces)])

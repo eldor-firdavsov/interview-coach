@@ -56,6 +56,18 @@ describe('startInterview', () => {
   })
 })
 
+describe('a failure that is not about the AI', () => {
+  test('keeps the reservation, so repeating it cannot buy free AI calls', async () => {
+    const db = fakeDb()
+    const rpc = db.rpc.bind(db)
+    db.rpc = ((name: string, args: Record<string, unknown>) => name === 'create_interview'
+      ? (log.push(name), Promise.resolve({ data: null, error: new Error('check violation') }))
+      : rpc(name, args)) as unknown as typeof db.rpc
+    await expect(startInterview(db, input)).rejects.toThrow('check violation')
+    expect(log).toEqual(['reserve_session', 'ai', 'create_interview'])
+  })
+})
+
 describe('POST /api/interviews', () => {
   const post = (body: unknown) => POST(new Request('http://test/api/interviews', { method: 'POST', body: JSON.stringify(body) }))
 
@@ -63,6 +75,17 @@ describe('POST /api/interviews', () => {
     const res = await post({ jobDescription: 'x'.repeat(length), level: 'mid' })
     expect(res.status).toBe(400)
     expect(log).toEqual([])
+  })
+
+  test('emoji count once, as they do in the database', async () => {
+    expect((await post({ jobDescription: '🚌'.repeat(50), level: 'mid' })).status).toBe(400)
+    expect((await post({ jobDescription: '🚌'.repeat(100), level: 'mid' })).status).toBe(201)
+  })
+
+  test('characters the database cannot store are removed before counting', async () => {
+    expect((await post({ jobDescription: 'x'.repeat(99) + '\0', level: 'mid' })).status).toBe(400)
+    await post({ jobDescription: 'x'.repeat(100) + '\0\ud800', level: 'mid' })
+    expect(sent.create_interview.p_job_description).toBe('x'.repeat(100) + '\ufffd')
   })
 
   test('padding does not make a short description valid', async () => {

@@ -1,10 +1,12 @@
 import 'server-only'
 import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 
 export async function createServerSupabase(): Promise<SupabaseClient> {
   const store = await cookies()
+  await io() // Supabase checks the time when it reads a session, which must not happen while prerendering.
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,

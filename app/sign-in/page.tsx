@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { LinkButton } from '@/components/link-button'
 import { SignInForm } from '@/components/sign-in-form'
 import { Button } from '@/components/ui/button'
 import { safeNext } from '@/lib/auth/safe-next'
@@ -16,6 +17,15 @@ export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>
   const user = await getUser(await createServerSupabase())
 
   if (user && !user.isGuest) {
+    if (params.merge === 'expired') {
+      return (
+        <div className="mx-auto w-full max-w-md px-5 pt-8 pb-20">
+          <h1 className="text-3xl font-bold tracking-tight">Your guest interviews couldn&apos;t be moved</h1>
+          <p className="mt-3 mb-6 text-lg text-muted-foreground">Too much time passed after you signed in, so this browser can no longer prove they were yours. New interviews are saved to your account.</p>
+          <LinkButton href="/dashboard">Go to your interviews</LinkButton>
+        </div>
+      )
+    }
     if (params.merge !== 'failed') redirect(next)
     return (
       <div className="mx-auto w-full max-w-md px-5 pt-8 pb-20">

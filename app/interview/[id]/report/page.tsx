@@ -14,7 +14,9 @@ export const instant = false
 export default async function ReportPage({ params }: PageProps<'/interview/[id]/report'>) {
   const { id } = await params
   const db = await createServerSupabase()
-  const [user, interview] = await Promise.all([getUser(db), getInterview(db, id)])
+  // Without a session the database refuses the query instead of returning nothing.
+  const user = await getUser(db)
+  const interview = user && await getInterview(db, id)
   if (!interview) notFound()
   if (currentPosition(interview) !== null) redirect(`/interview/${id}`)
 
@@ -25,7 +27,7 @@ export default async function ReportPage({ params }: PageProps<'/interview/[id]/
         ? <ReportView report={interview.report} questions={interview.questions} />
         : <ReportStream id={id} questions={interview.questions} />}
       <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-border pt-8">
-        {user?.isGuest ? (
+        {user.isGuest ? (
           <>
             <p className="w-full max-w-prose text-lg">This report is only on this device for now.</p>
             <LinkButton href={`/sign-in?next=/interview/${id}/report`}>Sign in to save this and track your progress</LinkButton>

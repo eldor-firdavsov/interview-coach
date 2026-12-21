@@ -22,12 +22,13 @@ export async function retryMerge(): Promise<void> {
   const store = await cookies()
   const user = await getUser(await createServerSupabase())
   if (!user || user.isGuest) redirect('/sign-in')
+  let result
   try {
-    await mergeFromToken(store.get('merge_from')?.value, user.id)
+    result = await mergeFromToken(store.get('merge_from')?.value, user.id)
   } catch (error) {
     console.error('Guest merge failed again', error)
     redirect('/sign-in?merge=failed')
   }
   store.delete('merge_from')
-  redirect('/dashboard')
+  redirect(result === 'no_guest' ? '/sign-in?merge=expired' : '/dashboard')
 }

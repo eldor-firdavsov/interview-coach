@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { LinkButton } from '@/components/link-button'
 import { MarkedAnswer } from '@/components/marked-answer'
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { InterviewQuestion } from '@/lib/db/types'
-import { ANSWER } from '@/lib/limits'
+import { ANSWER, textLength } from '@/lib/limits'
 import { TYPE_LABEL } from './labels'
 
 type Props = { id: string; questions: InterviewQuestion[]; startAt: number }
@@ -20,7 +21,7 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
   const [saved, setSaved] = useState(question.answer !== null)
   const [result, setResult] = useState<{ score: number; tip: string }>()
   const [sending, setSending] = useState(false)
-  const [problem, setProblem] = useState<'scoring_failed' | 'failed' | undefined>(question.answer ? 'scoring_failed' : undefined)
+  const [problem, setProblem] = useState<'scoring_failed' | 'signed_out' | 'offline' | 'failed' | undefined>(question.answer ? 'scoring_failed' : undefined)
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => { if (position !== startAt) heading.current?.focus() }, [position, startAt])
@@ -38,15 +39,18 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
       const body = await res.json()
       if (res.ok) {
         setSaved(true)
+        setDraft(body.text) // An earlier submission may be the one that counted.
         setResult(body)
       } else if (body.error === 'scoring_failed') {
         setSaved(true)
         setProblem('scoring_failed')
+      } else if (body.error === 'out_of_order') {
+        return location.reload() // This interview moved on in another tab.
       } else {
-        setProblem('failed')
+        setProblem(res.status === 401 || res.status === 404 ? 'signed_out' : 'failed')
       }
     } catch {
-      setProblem('failed')
+      setProblem('offline')
     }
     setSending(false)
   }
@@ -58,7 +62,7 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
     setResult(undefined)
   }
 
-  const length = draft.trim().length
+  const length = textLength(draft)
   return (
     <div>
       <div aria-hidden className="mb-6 flex gap-1.5">
@@ -92,7 +96,13 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
 
       <div aria-live="polite" className="mt-4">
         {problem === 'scoring_failed' && <p>Your answer is saved. Scoring is busy right now, so try again in a moment.</p>}
-        {problem === 'failed' && <p className="text-destructive">Your answer didn&apos;t send. Check your connection and try again.</p>}
+        {problem === 'offline' && <p className="text-destructive">Your answer didn&apos;t send. Check your connection and try again.</p>}
+        {problem === 'failed' && <p className="text-destructive">Something went wrong on our side. Your answer is still here, so try again.</p>}
+        {problem === 'signed_out' && (
+          <p className="text-destructive">
+            This browser is no longer signed in to this interview. Copy your answer, then <Link href={`/sign-in?next=/interview/${id}`} className="font-semibold underline">sign in</Link> if it&apos;s saved to your account.
+          </p>
+        )}
         {result && <MarkedAnswer text={draft} score={result.score} tip={result.tip} />}
       </div>
 

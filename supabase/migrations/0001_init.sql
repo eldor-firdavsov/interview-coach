@@ -71,7 +71,7 @@ create policy "read own sessions" on public.interview_sessions
 create policy "finish own open sessions" on public.interview_sessions
   for update to authenticated
   using (user_id = (select auth.uid()) and status = 'in_progress')
-  with check (user_id = (select auth.uid()));
+  with check (user_id = (select auth.uid()) and (status <> 'completed' or report is not null));
 
 create policy "read own questions" on public.questions
   for select to authenticated using (exists (

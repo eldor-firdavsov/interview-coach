@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './helpers'
 
 test('a guest goes from job description to saved report', async ({ page }) => {
   await page.goto('/')
@@ -24,7 +25,7 @@ test('a guest goes from job description to saved report', async ({ page }) => {
       await expect(page.getByRole('heading', { name })).toBeVisible()
     }
     await expect(page.getByText('Clear answers that need more evidence.')).toBeVisible()
-    await expect(page.getByText('This is my answer to question 5.')).toBeVisible()
+    await expect(page.getByRole('paragraph').filter({ hasText: 'This is my answer to question 5.' })).toBeVisible()
   }
   await complete()
   await expect(page.getByRole('link', { name: 'Sign in to save this and track your progress' })).toBeVisible()

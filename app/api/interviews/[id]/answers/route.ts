@@ -1,11 +1,14 @@
 import { z } from 'zod'
 import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { getInterview, submitAnswer } from '@/lib/db/interviews'
-import { ANSWER } from '@/lib/limits'
+import { ANSWER, cleanText, textLength } from '@/lib/limits'
 
 export const maxDuration = 60
 
-const Body = z.object({ questionId: z.uuid(), answer: z.string().trim().min(ANSWER.min).max(ANSWER.max) })
+const Body = z.object({
+  questionId: z.uuid(),
+  answer: z.string().transform(cleanText).refine(t => textLength(t) >= ANSWER.min && textLength(t) <= ANSWER.max),
+})
 const STATUS = { not_found: 404, out_of_order: 409, scoring_failed: 503 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,5 +22,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const result = await submitAnswer(db, interview, body.data.questionId, body.data.answer)
   if (!result.ok) return Response.json({ error: result.error }, { status: STATUS[result.error] })
-  return Response.json({ score: result.score, tip: result.tip })
+  return Response.json({ text: result.text, score: result.score, tip: result.tip })
 }

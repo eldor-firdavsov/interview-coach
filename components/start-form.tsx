@@ -2,17 +2,17 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
 import { useTurnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { RoleLevel } from '@/lib/ai/schemas'
 import { createBrowserSupabase } from '@/lib/db/client-browser'
-import { JOB_DESCRIPTION } from '@/lib/limits'
+import { JOB_DESCRIPTION, textLength } from '@/lib/limits'
 import { SAMPLES } from '@/lib/samples'
 
-type Problem = 'sign_in' | 'tomorrow' | 'failed'
+type Problem = 'sign_in' | 'tomorrow' | 'offline' | 'failed'
 const LEVELS: { value: RoleLevel; label: string }[] = [
   { value: 'junior', label: 'Junior' }, { value: 'mid', label: 'Mid' }, { value: 'senior', label: 'Senior' },
 ]
@@ -25,7 +25,20 @@ export function StartForm() {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<Problem>()
 
-  const length = text.trim().length
+  const [hasSession, setHasSession] = useState(false)
+
+  // Next.js keeps this page alive, hidden, after leaving it. Coming back should find a usable form.
+  useLayoutEffect(() => () => {
+    setBusy(false)
+    setProblem(undefined)
+  }, [])
+
+  // The bot check only guards creating a guest.
+  useEffect(() => {
+    void createBrowserSupabase().auth.getSession().then(({ data }) => setHasSession(data.session !== null))
+  }, [])
+
+  const length = textLength(text)
   const tooShort = length < JOB_DESCRIPTION.min
   const tooLong = length > JOB_DESCRIPTION.max
 
@@ -48,10 +61,14 @@ export function StartForm() {
       const body = await res.json()
       if (res.ok) return router.push(`/interview/${body.id}`)
       if (body.error === 'busy') return router.push('/example?busy=1')
+      if (res.status === 401) { // The saved session is no longer valid, so start fresh next time.
+        await supabase.auth.signOut({ scope: 'local' })
+        setHasSession(false)
+      }
       setProblem(body.error === 'limit_user' ? 'tomorrow' : res.status === 429 ? 'sign_in' : 'failed')
     } catch (error) {
       console.error(error)
-      setProblem('failed')
+      setProblem('offline')
     }
     setBusy(false)
   }
@@ -96,20 +113,21 @@ export function StartForm() {
         </div>
       </fieldset>
 
-      {turnstile.widget}
+      {!hasSession && turnstile.widget}
 
       <div className="space-y-3">
-        <Button type="submit" className="h-12 px-6 text-base" disabled={busy || tooShort || tooLong || !turnstile.ready}>
+        <Button type="submit" className="h-12 px-6 text-base" disabled={busy || tooShort || tooLong || !(hasSession || turnstile.ready)}>
           {busy ? 'Writing your questions…' : 'Start interview'}
         </Button>
         <div aria-live="polite" className="max-w-prose">
           {busy && <p className="text-muted-foreground">Reading the job description and writing your questions…</p>}
-          {turnstile.failed && <p className="text-destructive">The bot check didn&apos;t load. Turn off any content blocker for this page and reload it.</p>}
+          {!hasSession && turnstile.failed && <p className="text-destructive">The bot check didn&apos;t load. Turn off any content blocker for this page and reload it.</p>}
           {problem === 'sign_in' && (
             <p>You&apos;ve used the free guest interviews. <Link href="/sign-in?next=/interview/new" className="font-semibold text-primary underline">Sign in to keep practicing</Link>. Your past interviews come with you.</p>
           )}
           {problem === 'tomorrow' && <p>You&apos;ve reached today&apos;s limit. Come back tomorrow for more practice.</p>}
-          {problem === 'failed' && <p className="text-destructive">The interview couldn&apos;t start. Check your connection and try again. Your text is still here.</p>}
+          {problem === 'offline' && <p className="text-destructive">The interview couldn&apos;t start. Check your connection and try again. Your text is still here.</p>}
+          {problem === 'failed' && <p className="text-destructive">Something went wrong on our side, so the interview didn&apos;t start. Try again. Your text is still here.</p>}
         </div>
       </div>
     </form>

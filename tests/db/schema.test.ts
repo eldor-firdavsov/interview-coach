@@ -55,6 +55,11 @@ describe('row-level security', () => {
       [session])).rejects.toThrow(/permission denied/)
   })
 
+  test('an interview cannot be completed without a report', async () => {
+    const { session } = await answered(member)
+    await expect(run(member, `update interview_sessions set status = 'completed' where id = $1`, [session])).rejects.toThrow(/row-level security/)
+  })
+
   test('usage events are not readable', async () => {
     await expect(run(member, 'select * from usage_events')).rejects.toThrow(/permission denied/)
   })

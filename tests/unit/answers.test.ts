@@ -45,18 +45,19 @@ test('database rows become an interview in question order', () => {
 describe('submitAnswer', () => {
   test('stores the answer, then its score', async () => {
     const answers: Record<string, unknown>[] = []
-    expect(await submitAnswer(fakeDb({ answers }), interview(), 'q1', 'Mine')).toEqual({ ok: true, score: 6, tip: 'Tip for Mine' })
+    expect(await submitAnswer(fakeDb({ answers }), interview(), 'q1', 'Mine')).toEqual({ ok: true, text: 'Mine', score: 6, tip: 'Tip for Mine' })
     expect(answers).toEqual([{ question_id: 'q1', answer_text: 'Mine', score: 6, tip: 'Tip for Mine', provider: 'groq' }])
   })
 
   test('returns the stored score for a question already scored', async () => {
-    expect(await submitAnswer(fakeDb({}), interview([7]), 'q1', 'New text')).toEqual({ ok: true, score: 7, tip: 'Tip' })
+    expect(await submitAnswer(fakeDb({}), interview([7]), 'q1', 'New text')).toEqual({ ok: true, text: interview([7]).questions[0].answer!.text, score: 7, tip: 'Tip' })
     expect(mocks.scored).toEqual([])
   })
 
   test('scores the first text when a second one arrives', async () => {
     const answers = [{ question_id: 'q1', answer_text: 'First', score: null }]
-    await submitAnswer(fakeDb({ answers }), interview(), 'q1', 'Second')
+    const result = await submitAnswer(fakeDb({ answers }), interview(), 'q1', 'Second')
+    expect(result).toMatchObject({ ok: true, text: 'First' }) // The page shows the text that was scored.
     expect(mocks.scored).toEqual(['First'])
   })
 

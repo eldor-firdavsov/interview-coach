@@ -11,9 +11,9 @@ export async function GET(request: NextRequest) {
   const store = await cookies()
   const db = await createServerSupabase()
 
-  // A guest tried to attach a Google account that already has its own user here.
+  // A guest tried to attach a Google account, but it or its email already has a user here.
   // Sign in to that user instead. The merge below then moves the guest's interviews.
-  if (searchParams.get('error_code') === 'identity_already_exists') {
+  if (['identity_already_exists', 'email_exists'].includes(searchParams.get('error_code') ?? '')) {
     const { data } = await db.auth.signInWithOAuth({
       provider: 'google', options: { redirectTo: `${origin}/auth/callback` },
     })

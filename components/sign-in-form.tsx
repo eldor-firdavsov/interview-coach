@@ -32,14 +32,17 @@ export function SignInForm({ next }: { next: string }) {
   }
 
   // A guest attaches the new sign-in to their guest account, so nothing has to move.
-  const google = () => attempt(async () => {
+  const google = async () => {
+    await attempt(async () => {
     const { isGuest } = await prepareSignIn(next)
     const { auth } = createBrowserSupabase()
     const options = { redirectTo: `${location.origin}/auth/callback` }
     return isGuest
       ? auth.linkIdentity({ provider: 'google', options })
       : auth.signInWithOAuth({ provider: 'google', options })
-  })
+    })
+    setBusy(false) // So the buttons work if the visitor comes back from Google.
+  }
 
   async function sendLink(event: FormEvent) {
     event.preventDefault()

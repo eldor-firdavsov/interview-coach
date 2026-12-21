@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { mergeGuest } from '@/lib/auth/merge'
+import { mergeFromToken, mergeGuest } from '@/lib/auth/merge'
 import { readMergeToken, signMergeToken } from '@/lib/auth/merge-token'
 import { safeNext } from '@/lib/auth/safe-next'
 
@@ -65,6 +65,11 @@ describe('mergeGuest', () => {
     await expect(mergeGuest(admin({ moveFails: true }), { guestId: GUEST, userId: MEMBER })).rejects.toThrow('database down')
     expect(log).toHaveLength(1)
   })
+})
+
+test('a missing or expired token is reported, not treated as success', async () => {
+  expect(await mergeFromToken(undefined, MEMBER)).toBe('no_guest')
+  expect(await mergeFromToken(signMergeToken(GUEST, 0), MEMBER)).toBe('no_guest')
 })
 
 test('only paths on this site are followed after sign-in', () => {

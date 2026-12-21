@@ -23,6 +23,21 @@ export const ReportSchema = z.object({
   practiceNext: z.array(line).min(2).max(3),
 })
 
+const strings = (value: unknown) =>
+  Array.isArray(value) ? value.filter(v => typeof v === 'string') : undefined
+
+/** Keeps only the parts of a half-written report that are safe to show. */
+export function safePartial(value: unknown): Partial<Report> {
+  const raw = (value ?? {}) as Record<string, unknown>
+  const text = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  const parts = {
+    overallScore: score.safeParse(raw.overallScore).data,
+    verdict: text(raw.verdict), strengths: strings(raw.strengths), weakSpots: strings(raw.weakSpots),
+    strongerAnswer: text(raw.strongerAnswer), practiceNext: strings(raw.practiceNext),
+  }
+  return Object.fromEntries(Object.entries(parts).filter(([, v]) => v !== undefined))
+}
+
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 export type RoleLevel = (typeof ROLE_LEVELS)[number]
 export type QuestionSet = z.infer<typeof QuestionSetSchema>

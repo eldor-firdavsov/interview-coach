@@ -29,7 +29,7 @@ export async function mergeGuest(
 }
 
 /** Merges the guest named in a signed token. Throws if the move failed and should be retried. */
-export async function mergeFromToken(token: string | undefined, userId: string): Promise<void> {
+export async function mergeFromToken(token: string | undefined, userId: string): Promise<'no_guest' | 'merged' | 'same_user' | 'refused'> {
   const guestId = token ? readMergeToken(token) : null
-  if (guestId) await mergeGuest(createAdmin(), { guestId, userId })
+  return guestId ? mergeGuest(createAdmin(), { guestId, userId }) : 'no_guest'
 }

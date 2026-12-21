@@ -3,12 +3,13 @@ import { ROLE_LEVELS } from '@/lib/ai/schemas'
 import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { startInterview } from '@/lib/db/interviews'
 import { hashIp } from '@/lib/ip'
-import { JOB_DESCRIPTION } from '@/lib/limits'
+import { cleanText, JOB_DESCRIPTION, textLength } from '@/lib/limits'
 
 export const maxDuration = 60
 
 const Body = z.object({
-  jobDescription: z.string().trim().min(JOB_DESCRIPTION.min).max(JOB_DESCRIPTION.max),
+  jobDescription: z.string().transform(cleanText)
+    .refine(t => textLength(t) >= JOB_DESCRIPTION.min && textLength(t) <= JOB_DESCRIPTION.max),
   level: z.enum(ROLE_LEVELS),
 })
 

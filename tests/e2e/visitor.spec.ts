@@ -1,0 +1,42 @@
+import { expect } from '@playwright/test'
+import { start, test } from './helpers'
+
+test('the form works again after practice was busy', async ({ page }) => {
+  await page.route('**/api/interviews', route => route.fulfill({ status: 503, json: { error: 'busy' } }), { times: 1 })
+  await page.goto('/interview/new')
+  await page.getByRole('button', { name: 'Data analyst' }).click()
+  await page.getByRole('button', { name: 'Start interview' }).click()
+  await expect(page).toHaveURL(/\/example\?busy=1/)
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Start interview' })).toBeVisible()
+  await page.getByRole('button', { name: 'Data analyst' }).click()
+  await page.getByRole('button', { name: 'Start interview' }).click()
+  await expect(page.getByText('Question 1 of 5')).toBeVisible()
+})
+
+test('a third guest interview asks the visitor to sign in', async ({ page }) => {
+  await start(page)
+  await start(page)
+  await page.goto('/interview/new')
+  await page.getByRole('button', { name: 'Product manager' }).click()
+  await page.getByRole('button', { name: 'Start interview' }).click()
+  await expect(page.getByRole('link', { name: 'Sign in to keep practicing' })).toBeVisible()
+})
+
+test('a visitor who lost their session is told, and keeps their answer', async ({ page, context }) => {
+  await start(page)
+  await page.getByLabel('Your answer').fill('Do not lose this.')
+  await context.clearCookies()
+  await page.getByRole('button', { name: 'Submit answer' }).click()
+  await expect(page.getByText('no longer signed in to this interview')).toBeVisible()
+  await expect(page.getByLabel('Your answer')).toHaveValue('Do not lose this.')
+})
+
+test('the interview works with the keyboard alone', async ({ page }) => {
+  await start(page)
+  await page.getByLabel('Your answer').focus()
+  await page.keyboard.type('Typed without a mouse.')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+})
