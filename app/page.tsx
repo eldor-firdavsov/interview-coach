@@ -18,7 +18,7 @@ export default function HomePage() {
         <h1 className="max-w-4xl text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
           Practice for this job, not generic questions
         </h1>
-        <p className="mt-5 max-w-prose text-xl text-muted-foreground">
+        <p className="mt-5 max-w-xl text-xl text-pretty text-muted-foreground">
           Paste a job description. Get an interview written for it, with honest notes on every answer.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

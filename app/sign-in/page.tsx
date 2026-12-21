@@ -7,6 +7,8 @@ import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { retryMerge } from './actions'
 
 export const metadata: Metadata = { title: 'Sign in' }
+// Everything here depends on who is asking, so there is nothing to show before the data arrives.
+export const instant = false
 
 export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>) {
   const params = await searchParams

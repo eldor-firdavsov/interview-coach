@@ -8,6 +8,8 @@ import { getInterview } from '@/lib/db/interviews'
 import { currentPosition, interviewTitle } from '@/lib/db/types'
 
 export const metadata: Metadata = { title: 'Report' }
+// Everything here depends on who is asking, so there is nothing to show before the data arrives.
+export const instant = false
 
 export default async function ReportPage({ params }: PageProps<'/interview/[id]/report'>) {
   const { id } = await params

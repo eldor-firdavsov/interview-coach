@@ -11,6 +11,8 @@ import { trend } from '@/lib/db/types'
 import { formatDate } from '@/lib/format-date'
 
 export const metadata: Metadata = { title: 'Your interviews' }
+// Everything here depends on who is asking, so there is nothing to show before the data arrives.
+export const instant = false
 
 export default async function DashboardPage() {
   const db = await createServerSupabase()

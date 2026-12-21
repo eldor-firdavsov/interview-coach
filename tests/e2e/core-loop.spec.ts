@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test'
+
+test('a guest goes from job description to saved report', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Try it, no sign-up' }).click()
+  await page.getByRole('button', { name: 'Frontend engineer' }).click()
+  await page.getByRole('button', { name: 'Start interview' }).click()
+
+  for (let n = 1; n <= 5; n++) {
+    await expect(page.getByText(`Question ${n} of 5`)).toBeVisible()
+    if (n === 3) { // Leaving partway and coming back resumes at the same question.
+      await page.reload()
+      await expect(page.getByText('Question 3 of 5')).toBeVisible()
+    }
+    await page.getByLabel('Your answer').fill(`This is my answer to question ${n}.`)
+    await page.getByRole('button', { name: 'Submit answer' }).click()
+    await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+    if (n < 5) await page.getByRole('button', { name: 'Next question' }).click()
+  }
+
+  await page.getByRole('link', { name: 'See your report' }).click()
+  const complete = async () => {
+    for (const name of ['What worked', 'What held you back', 'A stronger answer to question 1', 'Practice next', 'Your answers, marked up']) {
+      await expect(page.getByRole('heading', { name })).toBeVisible()
+    }
+    await expect(page.getByText('Clear answers that need more evidence.')).toBeVisible()
+    await expect(page.getByText('This is my answer to question 5.')).toBeVisible()
+  }
+  await complete()
+  await expect(page.getByRole('link', { name: 'Sign in to save this and track your progress' })).toBeVisible()
+  await page.reload()
+  await complete()
+})
+
+test("one guest can't open another guest's interview", async ({ page, browser }) => {
+  await page.goto('/interview/new')
+  await page.getByRole('button', { name: 'Data analyst' }).click()
+  await page.getByRole('button', { name: 'Start interview' }).click()
+  await expect(page.getByText('Question 1 of 5')).toBeVisible()
+
+  const stranger = await (await browser.newContext()).newPage()
+  await stranger.goto(page.url())
+  await expect(stranger.getByRole('heading', { name: "This page isn't here" })).toBeVisible()
+})
+
+test('the example page explains itself when practice is busy', async ({ page }) => {
+  await page.goto('/example')
+  await expect(page.getByText('Practice is busy right now')).toHaveCount(0)
+  await page.goto('/example?busy=1')
+  await expect(page.getByText("Practice is busy right now, so here's what a full report looks like.")).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What worked' })).toBeVisible()
+})

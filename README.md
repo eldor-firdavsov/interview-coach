@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Markup
 
-## Getting Started
+Interview practice for one specific job. Paste a job description, answer five questions written for it, and get a score and a tip after each answer, then a full report.
 
-First, run the development server:
+<!-- Launch: add the live link and a GIF of the core loop here. -->
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+- **Tailored questions.** Two behavioral, two technical and one about the role, written from the posting.
+- **Feedback on every answer.** A score out of 10 against a fixed rubric, and the one change that would help most.
+- **A streamed report.** Strengths, weak spots, a stronger version of your weakest answer, and what to practice next.
+- **No sign-up needed.** Guests can start at once. Signing in keeps their interviews and adds a score history.
+
+## How it works
+
+```mermaid
+flowchart LR
+  B[Browser] -->|route handlers| N[Next.js on Vercel]
+  B -->|sign-in, bot check| A[Supabase Auth]
+  N -->|as the user, RLS on| D[(Supabase Postgres)]
+  N --> G[Gemini] -.fails.-> Q[Groq] -.fails.-> O[OpenRouter]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Stack:** Next.js 16, React 19, TypeScript, Tailwind 4, Supabase, Vercel AI SDK 7, Zod, Recharts, Vitest, PGlite, Playwright.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### AI fallback chain
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every AI call tries Gemini, then Groq, then OpenRouter. A rate limit, a timeout, an error, or output that doesn't match its schema all count as failures and move on to the next provider. The provider that scored each answer is stored with it.
 
-## Learn More
+The report is harder, because a provider can fail after half of it is on screen. The stream then sends a `reset` event, the page clears, and the next provider starts from the top, so two reports are never mixed. Closing the tab doesn't stop the report from being finished and saved.
 
-To learn more about Next.js, take a look at the following resources:
+If every provider is down, or the daily budget is spent, visitors see an example report instead of an error.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Guests become accounts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A guest is a real Supabase user without an email. Signing in for the first time attaches the Google account or email to that same user, so nothing has to move. If the Google account or email already belongs to another user, a signed, one-hour token proves which guest the browser held, and the server moves those interviews across. The guest is deleted only after the move succeeds.
 
-## Deploy on Vercel
+### Limits that hold
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Browsers can reach the database directly, so limits enforced only in the app could be skipped. Reserving an interview and creating it are Postgres functions: they take the caller from the verified token, hold the limits as constants, and run one at a time. The tables grant no direct insert on interviews or questions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Who | Limit |
+|---|---|
+| Guest | 2 interviews, and 6 a day per IP address (stored as a keyed hash) |
+| Signed in | 10 a day |
+| Everyone together | 50 a day |
+
+## Tradeoffs
+
+- **Free tiers everywhere.** Function time is capped, so each AI attempt has a tight timeout. The keep-alive workflow stops the database from pausing. GitHub disables scheduled workflows after 60 days without repository activity.
+- **Scores can be faked, but only your own.** Scores are written with the user's own permissions, so someone could edit an unscored answer through the API. It affects nobody else, and preventing it would mean using the all-powerful secret key in more places.
+- **The per-IP limit is a speed bump.** A guest who calls the database directly can invent an IP hash. The per-guest and overall limits still apply, and the bot check guards guest creation.
+
+## Run it locally
+
+You need Node 24 or later and a free Supabase project.
+
+1. `npm install`
+2. `cp .env.example .env.local`, then fill it in. Set `AI_MOCK=1` to work without AI keys.
+3. In Supabase Auth, turn on **anonymous sign-ins** and **manual linking**, and add `http://localhost:3000/auth/callback` as a redirect URL.
+4. Run `supabase/migrations/0001_init.sql` in the SQL editor.
+5. `npm run dev`
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests, plus security and limit tests on an in-memory Postgres |
+| `npm run e2e` | The whole flow in a browser. Needs a build and a Supabase project, with `AI_MOCK=1` |
+| `npm run check-models` | Checks that each configured AI model can produce every output shape |
+
+## Next
+
+Voice answers, follow-up questions, resume upload, shareable reports, and a timed mode.
