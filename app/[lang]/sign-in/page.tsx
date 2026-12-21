@@ -27,8 +27,8 @@ export default async function SignInPage({ searchParams }: PageProps<'/[lang]/si
     if (params.merge === 'expired') {
       return (
         <SavedRoom questions={questions}>
-          <h1 className="text-4xl leading-none md:text-5xl">{t.lostTitle}</h1>
-          <p className="mt-5 mb-7 max-w-prose text-lg text-muted-foreground">{t.lostText}</p>
+          <h1 className="text-[clamp(1.9rem,3.4vw,2.6rem)] leading-[1.08]">{t.lostTitle}</h1>
+          <p className="mt-3 mb-6 text-lg text-muted-foreground">{t.lostText}</p>
           <div><LinkButton href="/dashboard">{t.lostLink}</LinkButton></div>
         </SavedRoom>
       )
@@ -36,20 +36,20 @@ export default async function SignInPage({ searchParams }: PageProps<'/[lang]/si
     if (params.merge !== 'failed') redirect(next)
     return (
       <SavedRoom questions={questions}>
-        <h1 className="text-4xl leading-none md:text-5xl">{t.moveTitle}</h1>
-        <p className="mt-5 mb-7 max-w-prose text-lg text-muted-foreground">{t.moveText}</p>
-        <form action={retryMerge} className="max-w-md"><Button type="submit" className="h-12 w-full text-base">{t.move}</Button></form>
+        <h1 className="text-[clamp(1.9rem,3.4vw,2.6rem)] leading-[1.08]">{t.moveTitle}</h1>
+        <p className="mt-3 mb-6 text-lg text-muted-foreground">{t.moveText}</p>
+        <form action={retryMerge}><Button type="submit" className="w-full">{t.move}</Button></form>
       </SavedRoom>
     )
   }
 
   return (
     <SavedRoom questions={questions}>
-      <h1 className="text-4xl leading-none md:text-6xl">{t.title}</h1>
-      <p className="mt-5 mb-8 max-w-prose text-lg text-muted-foreground">
+      <h1 className="text-[clamp(1.9rem,3.4vw,2.6rem)] leading-[1.08]">{t.title}</h1>
+      <p className="mt-3 mb-6 text-lg text-muted-foreground">
         {t.text} {user?.isGuest && t.guest}
       </p>
-      <div className="max-w-md"><SignInForm next={next} unfinished={params.error !== undefined} /></div>
+      <SignInForm next={next} unfinished={params.error !== undefined} />
     </SavedRoom>
   )
 }

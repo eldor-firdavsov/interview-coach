@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { LinkButton } from '@/components/link-button'
 import { ReportStream } from '@/components/report-stream'
-import { ReportRoom } from '@/components/room/report-room'
+import { ReportRoom } from '@/components/room/scenes'
 import { ReportView } from '@/components/report-view'
 import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { getInterview } from '@/lib/db/interviews'
@@ -26,32 +26,27 @@ export default async function ReportPage({ params }: PageProps<'/[lang]/intervie
   if (!interview) notFound()
   if (currentPosition(interview) !== null) redirect(`/interview/${id}`)
 
+  const title = (
+    <h1 className="text-lg font-medium tracking-normal text-muted-foreground">
+      {interview.jobTitle ? fill(t.report.title, { job: interview.jobTitle }) : t.report.anyTitle}{interview.company && `, ${interview.company}`}
+    </h1>
+  )
+  const actions = user.isGuest ? (
+    <div className="space-y-4">
+      <p>{t.report.guest}</p>
+      <LinkButton href={`/sign-in?next=/interview/${id}/report`}>{t.report.guestLink}</LinkButton>
+    </div>
+  ) : (
+    <div className="flex flex-wrap gap-3">
+      <LinkButton href="/interview/new">{t.report.another}</LinkButton>
+      <LinkButton href="/dashboard" variant="quiet">{t.report.all}</LinkButton>
+    </div>
+  )
+  const parts = { questions: interview.questions, title, actions }
+
   return (
-    <>
-      <ReportRoom questions={interview.questions} posting={{ title: interview.jobTitle ?? t.interview.anyJob, company: interview.company }}>
-        <h1 className="text-4xl leading-none md:text-5xl">
-          {interview.jobTitle ? fill(t.report.title, { job: interview.jobTitle }) : t.report.anyTitle}
-        </h1>
-        {interview.company && <p className="mt-3 text-lg">{interview.company}</p>}
-      </ReportRoom>
-      <div className="mx-auto w-full max-w-4xl px-5 pt-10 pb-20">
-      {interview.report
-        ? <ReportView report={interview.report} questions={interview.questions} />
-        : <ReportStream id={id} questions={interview.questions} />}
-      <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-border pt-8">
-        {user.isGuest ? (
-          <>
-            <p className="w-full max-w-prose text-lg">{t.report.guest}</p>
-            <LinkButton href={`/sign-in?next=/interview/${id}/report`}>{t.report.guestLink}</LinkButton>
-          </>
-        ) : (
-          <>
-            <LinkButton href="/interview/new">{t.report.another}</LinkButton>
-            <LinkButton href="/dashboard" variant="outline">{t.report.all}</LinkButton>
-          </>
-        )}
-      </div>
-      </div>
-    </>
+    <ReportRoom questions={interview.questions} posting={{ title: interview.jobTitle ?? t.interview.anyJob, company: interview.company }}>
+      {interview.report ? <ReportView report={interview.report} {...parts} /> : <ReportStream id={id} {...parts} />}
+    </ReportRoom>
   )
 }

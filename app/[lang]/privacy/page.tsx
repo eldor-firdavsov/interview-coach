@@ -18,8 +18,8 @@ export default async function PrivacyPage() {
   const { t } = await getI18n()
   return (
     <QuietRoom>
-    <div className="max-w-2xl text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-      <h1 className="text-4xl md:text-6xl">{t.meta.privacy}</h1>
+    <div className="leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
+      <h1 className="text-4xl leading-none md:text-5xl">{t.meta.privacy}</h1>
       <p className="text-muted-foreground">{t.privacy.updated}</p>
       <p>{t.privacy.intro}</p>
       {t.privacy.sections.map(({ heading, paragraphs = [], items }) => (

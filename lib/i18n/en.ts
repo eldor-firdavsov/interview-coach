@@ -5,7 +5,7 @@ type Section = { heading: string; paragraphs?: string[]; items?: string[] }
 
 export type Dictionary = {
   meta: Record<'title' | 'description' | 'newInterview' | 'interview' | 'report' | 'example' | 'dashboard' | 'signIn' | 'privacy' | 'privacyDescription' | 'picture', string>
-  nav: Record<'skip' | 'main' | 'practice' | 'interviews' | 'language' | 'privacy', string>
+  nav: Record<'skip' | 'main' | 'practice' | 'interviews' | 'signIn' | 'language' | 'privacy', string>
   home: {
     steps: { title: string; text: string }[]
     example: string; formTitle: string; formText: string; note: string
@@ -44,15 +44,15 @@ export const en: Dictionary = {
     privacyDescription: 'What Markup stores, who processes it, and how to have it deleted.',
     picture: 'A sunlit interview room with a table, two red chairs and a city outside.',
   },
-  nav: { skip: 'Skip to content', main: 'Main', practice: 'Practice', interviews: 'Your interviews', language: 'Language', privacy: 'Privacy' },
+  nav: { skip: 'Skip to content', main: 'Main', practice: 'Practice', interviews: 'Reports', signIn: 'Sign In', language: 'Language', privacy: 'Privacy' },
   home: {
     steps: [
-      { title: 'Sit down before it counts', text: 'Practice the interview for one specific job. Paste the posting and take a seat. No sign-up needed.' },
+      { title: 'Sit down before it counts', text: 'Practice the interview for one specific job. Five questions, a score after each answer, and a report to take with you.' },
       { title: 'They ask about the job you pasted', text: 'Five questions, written from its duties and skills. You answer in your own words.' },
       { title: 'While you answer, they take notes', text: 'Every answer gets a score out of 10, based on what you actually said.' },
       { title: 'Then they turn the page around', text: 'You see the score, and the one change that would improve it most.' },
     ],
-    example: 'See an example report',
+    example: 'See an Example Report',
     formTitle: 'Leave with all five',
     formText: 'Your report puts the notes together and says what to practice next.',
     note: 'You measured before changing anything, and you named the tool you would use.',
@@ -68,7 +68,7 @@ export const en: Dictionary = {
     characters: { one: '{n} character', other: '{n} characters' },
     missing: { one: '{n} more character needed', other: '{n} more characters needed' },
     tooLong: { one: '{n} character too long', other: '{n} characters too long' },
-    start: 'Start interview', starting: 'Writing your questions…',
+    start: 'Start Interview', starting: 'Writing your questions…',
     startingLong: 'Reading the job description and writing your questions…',
   },
   interview: {
@@ -82,18 +82,18 @@ export const en: Dictionary = {
       'All right, last question from me.',
     ],
     answer: 'Your answer', help: "Answer as you would out loud. You can't edit it after submitting.",
-    submit: 'Submit answer', reading: 'Reading your answer…', retry: 'Try again', next: 'Next question', toReport: 'See your report',
+    submit: 'Submit Answer', reading: 'Reading your answer…', retry: 'Try Again', next: 'Next Question', toReport: 'See Your Report',
   },
   report: {
     title: 'Report for {job}', anyTitle: 'Your interview report', example: 'Example',
     writing: 'Writing your report', ready: 'Your report is ready', reading: 'Reading your five answers…',
     worked: 'What worked', heldBack: 'What held you back', stronger: 'A stronger answer to question {n}',
-    practice: 'Practice next', answers: 'Your answers, marked up', question: 'Question {n}',
-    guest: 'This report is only on this device for now.', guestLink: 'Sign in to save this and track your progress',
-    another: 'Start another interview', all: 'See all your interviews', try: 'Try it yourself',
+    practice: 'Practice next', answers: 'Your answers', question: 'Question {n}',
+    guest: 'This report is only on this device for now.', guestLink: 'Sign In to Save It',
+    another: 'Practice Again', all: 'See All Interviews', try: 'Try It Yourself',
   },
   dashboard: {
-    title: 'Your interviews', new: 'New interview', signOut: 'Sign out',
+    title: 'Your interviews', new: 'New Interview', signOut: 'Sign Out',
     empty: 'Nothing here yet. Paste a job description to start your first interview.',
     trend: 'Score over time', trendSoon: 'Finish two interviews to see your trend.', all: 'All interviews',
     continue: 'Continue interview', untitled: 'Untitled role', chart: 'Overall scores, oldest first: {scores}',
@@ -101,16 +101,16 @@ export const en: Dictionary = {
   signIn: {
     title: 'Sign in to keep your interviews', text: 'See past reports and how your scores change.',
     guest: 'The interviews you did as a guest come with you.',
-    google: 'Continue with Google', email: 'Email', send: 'Email me a sign-in link',
+    google: 'Continue with Google', email: 'Email', send: 'Email Me a Sign-In Link',
     lostTitle: "Your guest interviews couldn't be moved",
     lostText: 'Too much time passed after you signed in, so this browser can no longer prove they were yours. New interviews are saved to your account.',
-    lostLink: 'Go to your interviews',
+    lostLink: 'Go to Your Interviews',
     moveTitle: "You're signed in, but one step is left",
     moveText: "Your guest interviews are safe, but they couldn't be moved into your account yet.",
-    move: 'Move my interviews',
+    move: 'Move My Interviews',
   },
   notice: {
-    close: 'Close', ok: 'Got it', signIn: 'Sign in', seeExample: 'See an example report',
+    close: 'Close', ok: 'Got It', signIn: 'Sign In', seeExample: 'See an Example Report',
     lost: 'No internet. Your text stays here.', back: "You're back online.",
     startOffline: { title: 'No connection', text: "The interview didn't start. Check your internet and try again. Your text is still here." },
     startFailed: { title: "The interview didn't start", text: 'Something broke on our side. Try again. Your text is still here.' },
@@ -126,10 +126,10 @@ export const en: Dictionary = {
     emailSent: { title: 'Check your email', text: 'We sent you a link. Open it in this browser.' },
   },
   problem: {
-    errorTitle: "This page didn't load", errorText: 'Anything you already submitted is saved. Try loading the page again.', retry: 'Try again',
+    errorTitle: "This page didn't load", errorText: 'Anything you already submitted is saved. Try loading the page again.', retry: 'Try Again',
     missingTitle: "This page isn't here",
     missingText: "The link may be wrong, or the interview may belong to another account or browser. If it's yours, sign in to find it.",
-    toInterviews: 'Go to your interviews', startNew: 'Start a new one',
+    toInterviews: 'Go to Your Interviews', startNew: 'Start a New One',
   },
   privacy: {
     updated: 'Last updated December 21, 2026',

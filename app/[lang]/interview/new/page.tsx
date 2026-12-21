@@ -11,8 +11,8 @@ export default async function NewInterviewPage() {
   const { locale, t } = await getI18n()
   return (
     <StartRoom samples={SAMPLES[locale]}>
-      <h1 className="text-4xl leading-none xl:text-5xl">{t.form.heading}</h1>
-      <p className="mt-4 mb-7 max-w-prose text-lg text-muted-foreground">{t.form.intro}</p>
+      <h1 className="text-[clamp(1.9rem,3.4vw,2.6rem)] leading-[1.08]">{t.form.heading}</h1>
+      <p className="mt-3 mb-6 text-lg text-muted-foreground">{t.form.intro}</p>
     </StartRoom>
   )
 }

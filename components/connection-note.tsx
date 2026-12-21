@@ -24,7 +24,7 @@ export function ConnectionNote() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-5 bottom-5 z-40 flex justify-center">
       {state && (
-        <p className="sheet animate-in px-5 py-3.5 text-base font-semibold shadow-[0_14px_30px_-10px_rgb(6_20_19/.6)] duration-300 slide-in-from-bottom-8 fade-in">
+        <p className="panel animate-in rounded-full px-6 py-3.5 font-semibold duration-300 slide-in-from-bottom-8 fade-in">
           {state === 'lost' ? t.notice.lost : t.notice.back}
         </p>
       )}

@@ -84,3 +84,16 @@ test('the job description label belongs to the form on screen', async ({ page })
   await page.getByText('Job description', { exact: true }).filter({ visible: true }).click()
   await expect(page.getByRole('textbox', { name: 'Job description' })).toBeFocused()
 })
+
+test('the closing words of the home page lead back to the form', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Start interview' })).toBeInViewport()
+  await page.getByRole('link', { name: 'Start interview' }).click()
+  await expect(page.getByRole('heading', { name: 'What job are you interviewing for?' })).toBeInViewport()
+})
+
+test('a guest can sign in from the bar at the top', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('navigation').getByRole('link', { name: 'Sign in' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in to keep your interviews' })).toBeVisible()
+})

@@ -3,16 +3,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { buildCity } from './city'
 import { furnish } from './furniture'
 import { add, box, material, paper, seeded, texture } from './kit'
+import type { Area } from './frame'
 import { clamp, mix, type Motion, smooth } from './motion'
 import { drawSheet, type Fonts, type Sheet, SHEET } from './sheet'
+
+export type Posting = { title: string; company: string | null }
 
 export type RoomOptions = {
   container: HTMLElement
   fonts: Fonts
-  /** `page` fills the window behind the home page. `pane` fits the table into any box. */
-  layout: 'page' | 'pane'
+  /** The part of the window to fit the table into. Without one, the camera leaves room for text on the left, or below on a phone. */
+  clear: () => Area | undefined
   /** What the posting on the table is for. */
-  posting: { title: string; company: string | null }
+  posting: () => Posting
+  /** True while nothing of the room can be seen. */
+  covered: () => boolean
   /** Called for every frame. */
   motion: (dt: number) => Motion
   /** The pages of notes, one per question. `current` is the one being written. */
@@ -23,14 +28,15 @@ export type RoomOptions = {
 
 const vector = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
-// Camera, what it looks at, how wide a strip of the room must stay visible in a pane, and how far the view
+// Camera, what it looks at, how much of the room must fit beside a sheet without
+// stepping back too far (behind the first view there is a wall), and how far the view
 // moves to leave room for text: sideways on a computer, up on a phone.
 const SHOTS = [
-  { from: vector(4.7, 2.55, 6.3), to: vector(-0.6, 1.35, -0.8), wide: 6, shift: 0.05, phone: 1.32, drop: 0.17 },
-  { from: vector(0, 1.45, 2.75), to: vector(0.02, 1.28, -2), wide: 3.7, shift: 0.17, phone: 1.55, drop: 0.17 },
-  { from: vector(0.1, 1.42, 1.55), to: vector(0.05, 0.98, -0.7), wide: 1.7, shift: 0.2, phone: 1.5, drop: 0.17 },
-  { from: vector(0.1, 1.76, 0.5), to: vector(0.1, 0.8, -0.03), wide: 0.7, shift: 0.2, phone: 1, drop: 0.17 },
-  { from: vector(0.05, 2.1, 3.75), to: vector(0.05, 1.12, -1.4), wide: 3.6, shift: 0.19, phone: 1.3, drop: 0.3 },
+  { from: vector(4.7, 2.55, 6.3), to: vector(-0.6, 1.35, -0.8), wide: 6, tall: 3, most: 1.3, shift: 0.05, phone: 1.32, drop: 0.17 },
+  { from: vector(0, 1.45, 2.75), to: vector(0.02, 1.28, -2), wide: 3.7, tall: 1.4, most: 1.8, shift: 0.17, phone: 1.55, drop: 0.17 },
+  { from: vector(0.1, 1.42, 1.55), to: vector(0.05, 0.98, -0.7), wide: 1.7, tall: 0.65, most: 1.8, shift: 0.2, phone: 1.5, drop: 0.17 },
+  { from: vector(0.1, 1.76, 0.5), to: vector(0.1, 0.8, -0.03), wide: 0.7, tall: 0.3, most: 1.8, shift: 0.2, phone: 1, drop: 0.17 },
+  { from: vector(0.05, 2.1, 3.75), to: vector(0.05, 1.12, -1.4), wide: 3.6, tall: 2, most: 2.2, shift: 0.19, phone: 1.3, drop: 0.3 },
 ]
 const LIGHT = ([
   ['#fff0cf', 5.5, [-3.2, 5.2, -7.5], '#7fc3dc', '#e4f3ee', 0, 0, 1.6],
@@ -43,7 +49,7 @@ const LIGHT = ([
 }))
 
 /** Builds the room and starts it. Returns a function that stops it and frees its memory. */
-export function startRoom({ container, fonts, layout, posting, motion, notes, onReady, onFail }: RoomOptions): () => void {
+export function startRoom({ container, fonts, clear, posting, covered, motion, notes, onReady, onFail }: RoomOptions): () => void {
   const canvas = document.createElement('canvas')
   // Without a graphics chip this would crawl, so the caller shows a picture instead.
   const context = canvas.getContext('webgl2', { antialias: true, failIfMajorPerformanceCaveat: true })
@@ -83,21 +89,29 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
 
   // Paper
   const page = box(0.48, 0.004, 0.656)
-  const posted = add(scene, box(0.42, 0.003, 0.58), paper(material('#fff', { map: texture(512, 700, g => {
+  const lengths = Array.from({ length: 13 }, () => random(300, 420))
+  const postingTexture = texture(512, 700, () => {})
+  let posted: Posting | undefined
+  const drawPosting = (next: Posting) => {
+    if (posted?.title === next.title && posted.company === next.company) return
+    posted = next
+    const g = (postingTexture.image as HTMLCanvasElement).getContext('2d')!
     g.fillStyle = '#fff'
     g.fillRect(0, 0, 512, 700)
-    g.fillStyle = '#2b120a'
+    g.fillStyle = '#17211f'
     g.font = `800 44px ${fonts.display}`
-    g.fillText(posting.title, 44, 84, 424)
+    g.fillText(next.title, 44, 84, 424)
     g.font = `400 22px ${fonts.text}`
-    if (posting.company) g.fillText(posting.company, 44, 122, 424)
+    if (next.company) g.fillText(next.company, 44, 122, 424)
     g.fillStyle = '#9a8f86'
-    for (let i = 0; i < 13; i++) if (i % 5 !== 4) g.fillRect(44, 165 + i * 36, random(300, 420), 9)
-    g.fillStyle = 'rgba(255,207,74,.75)'
+    lengths.forEach((length, i) => { if (i % 5 !== 4) g.fillRect(44, 165 + i * 36, length, 9) })
+    g.fillStyle = 'rgba(255,205,69,.75)'
     g.fillRect(40, 194, 250, 22)
     g.fillRect(40, 374, 310, 22)
-  }) })), 0, 0.803, 0.4)
-  posted.rotation.y = 0.16
+    postingTexture.needsUpdate = true
+  }
+  const postedPage = add(scene, box(0.42, 0.003, 0.58), paper(material('#fff', { map: postingTexture })), 0, 0.803, 0.4)
+  postedPage.rotation.y = 0.16
 
   const makePage = (scale: number) => {
     const canvasTexture = texture(SHEET.width * scale, SHEET.height * scale, () => {})
@@ -162,7 +176,7 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
   let [lampWanted, lampLevel, hovering]: [boolean | null, number, boolean] = [null, 0, false]
   const ray = new T.Raycaster()
   const overLamp = (event: PointerEvent | MouseEvent) => {
-    if ((event.target as Element).closest?.('a, button, input, textarea, label, form')) return false
+    if ((event.target as Element).closest?.('a, button, .glass, .panel, [role=dialog]')) return false
     const area = canvas.getBoundingClientRect()
     const at = new T.Vector2(((event.clientX - area.left) / area.width) * 2 - 1, 1 - ((event.clientY - area.top) / area.height) * 2)
     if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) return false
@@ -189,9 +203,11 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
   const [eye, focus, sunColor, top, bottom] = [vector(0, 0, 0), vector(0, 0, 0), new T.Color(), new T.Color(), new T.Color()]
   let time = 0
   let open = 0
+  let view: { fov: number; away: number; x: number; y: number } | undefined
 
   function draw(dt: number) {
     const now = motion(dt)
+    drawPosting(posting())
     time += dt
     open = Math.min(1, open + dt / 2.8)
     const curtain = smooth(0, 1, open)
@@ -207,15 +223,23 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
     if (shot < 1) eye.y += Math.sin(part * Math.PI) * 0.15
     eye.x += (lean.x * 0.22 + Math.sin(time * 0.35) * 0.03) * steady
     eye.y += (-lean.y * 0.09 + Math.sin(time * 0.5) * 0.015) * steady
-    const phone = layout === 'page' && width < 760
-    camera.fov = phone ? 50 : 42
-    if (phone) eye.sub(focus).multiplyScalar(mix(a.phone, b.phone, part)).add(focus)
-    if (layout === 'pane') {
-      const seen = 2 * eye.distanceTo(focus) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect
-      eye.sub(focus).multiplyScalar(clamp(mix(a.wide, b.wide, part) / seen, 0.78, 4)).add(focus)
-      camera.clearViewOffset()
-    } else if (phone) camera.setViewOffset(width, height, 0, height * mix(a.drop, b.drop, part), width, height)
-    else camera.setViewOffset(width, height, -width * mix(a.shift, b.shift, part) * Math.min(1, camera.aspect / 1.5), 0, width, height)
+    const area = clear()
+    const phone = !area && width < 760
+    const wanted = { fov: phone ? 50 : 42, away: phone ? mix(a.phone, b.phone, part) : 1, x: 0, y: phone ? mix(a.drop, b.drop, part) : 0 }
+    if (area) {
+      const seen = 2 * eye.distanceTo(focus) * Math.tan((42 * Math.PI) / 360)
+      const wide = mix(a.wide, b.wide, part)
+      wanted.away = clamp(Math.max(wide / (seen * camera.aspect * area.width), mix(a.tall, b.tall, part) / (seen * area.height)), 0.78, mix(a.most, b.most, part))
+      wanted.x = 0.5 - area.x - area.width / 2
+      wanted.y = 0.5 - area.y - area.height / 2
+    } else if (!phone) wanted.x = -mix(a.shift, b.shift, part) * Math.min(1, camera.aspect / 1.5)
+    // The view glides when a sheet grows or another page opens.
+    const glide = view ? 1 - Math.exp(-5 * dt) : 1
+    view ??= wanted
+    for (const key of ['fov', 'away', 'x', 'y'] as const) view[key] = mix(view[key], wanted[key], glide)
+    camera.fov = view.fov
+    eye.sub(focus).multiplyScalar(view.away).add(focus)
+    camera.setViewOffset(width, height, view.x * width, view.y * height, width, height)
     camera.position.copy(eye)
     camera.lookAt(focus)
     camera.updateProjectionMatrix()
@@ -237,8 +261,8 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
 
     // Lamp
     const { lamp } = room
-    const wanted = lampWanted === null ? smooth(1.68, 2.48, day) : Number(lampWanted)
-    lampLevel += (wanted - lampLevel) * (1 - Math.exp(-9 * dt))
+    const lampAim = lampWanted === null ? smooth(1.68, 2.48, day) : Number(lampWanted)
+    lampLevel += (lampAim - lampLevel) * (1 - Math.exp(-9 * dt))
     lamp.beam.intensity = lampLevel * mix(5, 24, night)
     lamp.glow.intensity = lampLevel * mix(0.6, 3.4, night)
     lamp.glowing.emissiveIntensity = lampLevel * 5
@@ -280,8 +304,8 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
     const lifted = Math.sin(now.pen * Math.PI) * 0.12
     room.pen.position.set(mix(0.42, -(nib.x - 0.5) * 0.48, now.pen), 0.81 + lifted, mix(-0.36, -0.3 - (nib.y - 0.5) * 0.656, now.pen))
     room.pen.rotation.set(mix(-1.57, -0.5, now.pen), 0, mix(0.3, -0.45, now.pen))
-    posted.position.x = mix(-0.42, -1.05, smooth(0, 0.6, now.turn))
-    posted.visible = now.turn < 0.99 && fan < 0.5
+    postedPage.position.x = mix(-0.42, -1.05, smooth(0, 0.6, now.turn))
+    postedPage.visible = now.turn < 0.99 && fan < 0.5
     room.mug.position.x = mix(0.86, 1.24, fan)
     room.mug.position.z = mix(0.3, -0.42, fan)
 
@@ -305,7 +329,8 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
   function tick(at: number) {
     frame = 0
     const gap = (at - last) / 1000
-    draw(Math.min(0.1, last ? gap : 0))
+    const hidden = drawn > 1 && covered()
+    if (!hidden) draw(Math.min(0.1, last ? gap : 0))
     if (drawn++ === 1) onReady()
     // On a struggling device, draw fewer pixels first, then give up and show the picture.
     if (last && drawn > 20 && gap < 1) {

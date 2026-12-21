@@ -32,6 +32,13 @@ export function storyAt(progress: number): Motion {
 export const SEATED: Motion = { shot: 1, day: 0, sit: 1, pen: 0, write: 0, turn: 0, fan: 0 }
 export const REPORT: Motion = { shot: 4, day: 4, sit: 1, pen: 0, write: 1, turn: 1, fan: 1 }
 
+/** Part of the way from one picture to another. */
+export const blend = (from: Motion, to: Motion, part: number): Motion => ({
+  shot: mix(from.shot, to.shot, part), day: mix(from.day, to.day, part), sit: mix(from.sit, to.sit, part), pen: mix(from.pen, to.pen, part),
+  write: mix(from.write, to.write, part), turn: mix(from.turn, to.turn, part), fan: mix(from.fan, to.fan, part),
+})
+export const follow = (now: Motion, target: Motion, dt: number) => blend(now, target, 1 - Math.exp(-6 * dt))
+
 type Target = { phase: Phase; shot: number; day: number }
 
 /** Each question is asked a little later in the day, so the last one happens at night. */

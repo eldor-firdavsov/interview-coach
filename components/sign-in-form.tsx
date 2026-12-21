@@ -66,16 +66,16 @@ export function SignInForm({ next, unfinished }: { next: string; /** The last at
 
   return (
     <div className="space-y-6">
-      <Button className="h-12 w-full text-base" disabled={busy} onClick={google}>{t.google}</Button>
+      <Button className="w-full" disabled={busy} onClick={google}>{t.google}</Button>
       {emailEnabled && (
-        <form onSubmit={sendLink} className="space-y-3 border-t border-border pt-6">
-          <Label htmlFor="email" className="text-base">{t.email}</Label>
+        <form onSubmit={sendLink} className="space-y-3 border-t border-foreground/12 pt-6">
+          <Label htmlFor="email">{t.email}</Label>
           <input
             id="email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}
-            className="h-12 w-full rounded-md border border-input bg-card px-3 text-base"
+            className="h-12.5 w-full rounded-2xl bg-card px-4"
           />
           {turnstile.widget}
-          <Button type="submit" variant="outline" className="h-12 w-full text-base" disabled={busy || !turnstile.ready}>
+          <Button type="submit" variant="quiet" className="w-full" disabled={busy || !turnstile.ready}>
             {t.send}
           </Button>
         </form>

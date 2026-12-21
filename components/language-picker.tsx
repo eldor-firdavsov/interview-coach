@@ -3,6 +3,7 @@
 import { useI18n } from '@/lib/i18n/client'
 import { LOCALE_COOKIE, LOCALE_NAMES, LOCALES, splitLocale } from '@/lib/i18n/config'
 import { keepDrafts } from '@/lib/i18n/use-draft'
+import { cn } from '@/lib/utils'
 
 function switchTo(locale: string) {
   keepDrafts()
@@ -14,12 +15,12 @@ function switchTo(locale: string) {
 }
 
 /** The browser's own list, laid invisibly over a short label, so it fits next to the links on a phone. */
-export function LanguagePicker() {
+export function LanguagePicker({ className }: { className: string }) {
   const { locale, t } = useI18n()
   return (
-    <span className="language relative flex items-center gap-1 rounded-md px-2 py-2.5 hover:bg-secondary has-focus-visible:outline-3 has-focus-visible:outline-ring md:px-3">
-      <span aria-hidden className="uppercase md:hidden">{locale}</span>
-      <span aria-hidden className="hidden md:inline">{LOCALE_NAMES[locale]}</span>
+    <span className={cn('relative gap-1.5 has-focus-visible:outline-3 has-focus-visible:outline-ring', className)}>
+      <span aria-hidden className="uppercase sm:hidden">{locale}</span>
+      <span aria-hidden className="hidden sm:inline">{LOCALE_NAMES[locale]}</span>
       <svg aria-hidden viewBox="0 0 10 6" className="w-2.5 fill-none stroke-current stroke-2"><path d="m1 1 4 4 4-4" /></svg>
       <select
         aria-label={t.nav.language} value={locale} onChange={e => switchTo(e.target.value)}

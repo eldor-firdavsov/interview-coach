@@ -1,66 +1,67 @@
 'use client'
 
 import Link from 'next/link'
-import { type ReactNode, useEffect, useMemo, useRef } from 'react'
-import { StartForm } from '@/components/start-form'
-import { buttonVariants } from '@/components/ui/button'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { StartForm, type StartState } from '@/components/start-form'
 import type { Example } from '@/lib/example-report'
 import { useI18n } from '@/lib/i18n/client'
 import type { Sample } from '@/lib/samples'
-import { cn } from '@/lib/utils'
-import { clamp, mix, smooth, storyAt } from './motion'
+import { clamp, follow, mix, SEATED, smooth, storyAt, takeSeat } from './motion'
 import morning from './pictures/morning.webp'
-import { Room } from './room'
+import { useRoom } from './room'
 import { sheetsFor } from './sheet'
 
 const STEPS = 4
 
-function Step({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
+function Step({ title, text }: { title: string; text: ReactNode }) {
   return (
-    <section className="story-step pointer-events-none flex min-h-[170svh] flex-col justify-end md:block md:px-14">
-      <div className={cn(
-        'story-text sticky bottom-0 bg-room px-5 pt-6 pb-8 text-white md:top-[17svh] md:bottom-auto md:max-w-[29rem] md:bg-transparent md:p-0 [&_a]:pointer-events-auto data-gone:[&_a]:pointer-events-none',
-        dark ? 'md:text-[#2b120a]' : 'md:[text-shadow:0_1px_14px_rgb(12_40_38/.6)]',
-      )}>
-        {children}
+    <section data-step className="pointer-events-none min-h-[170svh] motion-reduce:min-h-svh md:block max-md:flex max-md:flex-col max-md:justify-end">
+      <div className="story-text sticky bottom-0 px-5 pt-24 pb-10 max-md:bg-linear-to-t max-md:from-room max-md:from-65% max-md:to-transparent md:top-[24svh] md:bottom-auto md:max-w-[34rem] md:p-0">
+        <h2 className="text-4xl leading-[1.05] md:text-[clamp(2.6rem,4.6vw,4rem)]">{title}</h2>
+        <p className="mt-4 max-w-[24em] text-xl leading-normal">{text}</p>
       </div>
     </section>
   )
 }
 
-const title = 'text-4xl leading-[0.98] md:text-[clamp(2.5rem,4.5vw,4.4rem)]'
-const body = 'mt-3 max-w-[26em] text-balance md:mt-5 md:text-lg'
-
-/** Scrolling walks the visitor through one interview, from arriving in the morning to five notes at night. */
+/** The first screen is where an interview starts. Scrolling on walks the visitor through one, from morning to five notes at night. */
 export function HomeStory({ example, samples }: { example: Pick<Example, 'jobTitle' | 'company' | 'questions'>; samples: Sample[] }) {
   const { t } = useI18n()
-  const [arrive, asked, scored, turned] = t.home.steps
-  const posting = { title: example.jobTitle, company: example.company }
+  const [arrive, ...steps] = t.home.steps
+  const [form, setForm] = useState<StartState>({ ready: false, level: 'mid', busy: false })
   const sheets = useMemo(
     () => sheetsFor(t.interview, example.questions).map((sheet, i) => (i === 2 ? { ...sheet, note: t.home.note } : sheet)),
     [t, example],
   )
   const story = useRef<HTMLDivElement>(null)
   const seen = useRef(0)
+  const now = useRef({ ...SEATED, shot: 0, sit: 0 })
 
-  // How far through the four steps the page is scrolled.
+  // Which step the page is scrolled to, and how far toward the next.
   const scrolled = () => {
-    const root = story.current
-    const form = root?.querySelector<HTMLElement>('#start')
-    return root && form ? clamp(-root.getBoundingClientRect().top / form.offsetTop) : 0
+    const tops = [...story.current?.querySelectorAll('[data-step]') ?? []].map(step => step.getBoundingClientRect().top)
+    const at = tops.findLastIndex(top => top <= 1)
+    if (at < 0) return 0
+    return at < STEPS ? at + clamp(-tops[at] / (tops[at + 1] - tops[at])) : STEPS
   }
+
+  useRoom({
+    picture: morning, posting: { title: example.jobTitle, company: example.company },
+    motion: dt => {
+      seen.current = mix(seen.current, scrolled(), 1 - Math.exp(-6 * dt))
+      // A posting in the form gets the visitor a seat, as long as they are looking at it.
+      const starting = (form.ready || form.busy) && seen.current < 0.15
+      return now.current = starting ? takeSeat(now.current, form, dt) : follow(now.current, storyAt(seen.current / STEPS), dt)
+    },
+    notes: () => ({ sheets, current: 2 }),
+  })
 
   useEffect(() => {
     const texts = [...story.current!.querySelectorAll<HTMLElement>('.story-text')]
-    seen.current = scrolled()
     // Each text gives way to the next, so two never overlap.
     const fade = () => {
-      const at = scrolled() * STEPS
-      texts.forEach((text, i) => {
-        const shown = 1 - smooth(0.3, 0.48, Math.abs(at - i))
-        text.style.opacity = String(shown)
-        text.toggleAttribute('data-gone', shown === 0) // Still there for screen readers.
-      })
+      const at = scrolled()
+      texts.forEach((text, i) => { text.style.opacity = String(1 - smooth(0.3, 0.48, Math.abs(at - i - 1))) })
     }
     fade()
     addEventListener('scroll', fade, { passive: true })
@@ -72,39 +73,31 @@ export function HomeStory({ example, samples }: { example: Pick<Example, 'jobTit
   }, [])
 
   return (
-    <div ref={story} className="story relative">
-      <Room
-        layout="page" picture={morning} posting={posting} className="fixed inset-0"
-        motion={dt => storyAt(seen.current = mix(seen.current, scrolled(), 1 - Math.exp(-4 * dt)))}
-        notes={() => ({ sheets, current: 2 })}
-      />
-      <Step>
-        <h1 className="text-[2.9rem] leading-[0.95] md:max-w-[5.4em] md:text-[clamp(3rem,6.6vw,6.5rem)]">{arrive.title}</h1>
-        <p className={body}>{arrive.text}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 md:mt-7">
-          <a href="#start" className={cn(buttonVariants(), 'h-14 px-7 text-lg')}>{t.form.start}</a>
-          <Link href="/example" className="py-2 font-semibold underline underline-offset-4">{t.home.example}</Link>
-        </div>
-      </Step>
-      <Step>
-        <h2 className={title}>{asked.title}</h2>
-        <p className={body}>{asked.text}</p>
-      </Step>
-      <Step>
-        <h2 className={title}>{scored.title}</h2>
-        <p className={body}>{scored.text}</p>
-      </Step>
-      <Step dark>
-        <h2 className={title}>{turned.title}</h2>
-        <p className={body}>{turned.text}</p>
-      </Step>
-      <section id="start" className="relative flex min-h-svh flex-col justify-end md:justify-center md:px-14 md:py-24">
-        <div className="mt-[42svh] bg-background px-5 py-7 text-foreground md:mt-0 md:max-w-[31rem] md:rounded-lg md:p-7">
-          <h2 className="text-3xl md:text-4xl">{t.home.formTitle}</h2>
-          <p className="mt-2 mb-5 text-muted-foreground">{t.home.formText}</p>
-          <StartForm samples={samples} compact />
-        </div>
-      </section>
+    <div ref={story} className="relative text-white">
+      <div aria-hidden className="shade pointer-events-none absolute inset-x-0 top-0 -z-10 h-svh md:fixed" />
+      <div className="mx-auto max-w-[1360px] md:px-10">
+        <section data-step id="start" className="flex min-h-svh flex-col justify-between gap-8 px-2 pt-22 pb-2 md:px-0 md:pt-28 md:pb-9">
+          <div className="max-w-[36rem] px-3 md:px-0">
+            <h1 className="max-w-[8em] text-[2.75rem] leading-[1.02] md:text-[clamp(3rem,5.6vw,4.75rem)]">{arrive.title}</h1>
+            <p className="mt-4 max-w-[23em] text-lg leading-normal md:mt-5 md:text-xl">{arrive.text}</p>
+          </div>
+          <div className="glass rise w-full max-w-[760px] p-5 text-foreground">
+            <h2 className="mb-3 text-xl">{t.form.heading}</h2>
+            <StartForm samples={samples} compact onChange={setForm} />
+          </div>
+        </section>
+        {steps.map(step => <Step key={step.title} {...step} />)}
+        <section data-step className="flex min-h-svh flex-col justify-end px-2 pb-2 md:px-0 md:pb-9">
+          <div className="glass max-w-[560px] p-6 text-foreground md:p-8">
+            <h2 className="text-3xl md:text-4xl">{t.home.formTitle}</h2>
+            <p className="mt-3 text-lg text-muted-foreground">{t.home.formText}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href="#start" className="prominent">{t.form.start}</a>
+              <Link href="/example" className="plain">{t.home.example}</Link>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

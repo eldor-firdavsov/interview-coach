@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LinkButton } from '@/components/link-button'
-import { ReportRoom } from '@/components/room/report-room'
+import { ReportRoom } from '@/components/room/scenes'
 import { ReportView } from '@/components/report-view'
 import { EXAMPLES } from '@/lib/example-report'
 import { getI18n } from '@/lib/i18n/server'
@@ -14,18 +14,17 @@ export default async function ExamplePage() {
   const { locale, t } = await getI18n()
   const example = EXAMPLES[locale]
   return (
-    <>
-      <ReportRoom questions={example.questions} posting={{ title: example.jobTitle, company: example.company }}>
-        <p className="mb-4"><span className="rounded-sm bg-marker px-2 py-1 font-semibold text-marker-foreground">{t.report.example}</span></p>
-        <h1 className="text-4xl leading-none md:text-5xl">{fill(t.report.title, { job: example.jobTitle })}</h1>
-        <p className="mt-3 text-lg">{example.company}</p>
-      </ReportRoom>
-      <div className="mx-auto w-full max-w-4xl px-5 pt-10 pb-20">
-      <ReportView report={example.report} questions={example.questions} />
-      <div className="mt-12 border-t border-border pt-8">
-        <LinkButton href="/interview/new">{t.report.try}</LinkButton>
-      </div>
-      </div>
-    </>
+    <ReportRoom questions={example.questions} posting={{ title: example.jobTitle, company: example.company }}>
+      <ReportView
+        report={example.report} questions={example.questions}
+        title={(
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="text-lg font-medium tracking-normal text-muted-foreground">{fill(t.report.title, { job: example.jobTitle })}, {example.company}</h1>
+            <span className="rounded-full bg-foreground/8 px-3 py-1 text-sm font-semibold">{t.report.example}</span>
+          </div>
+        )}
+        actions={<LinkButton href="/interview/new">{t.report.try}</LinkButton>}
+      />
+    </ReportRoom>
   )
 }

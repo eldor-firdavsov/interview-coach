@@ -9,10 +9,10 @@ export const uz: Dictionary = {
     privacyDescription: 'Markup nimalarni saqlaydi, ularni kim qayta ishlaydi va maʼlumotlarni qanday oʻchirish mumkin.',
     picture: 'Quyoshli suhbat xonasi: stol, ikkita qizil kreslo va deraza ortida shahar.',
   },
-  nav: { skip: 'Asosiy matnga oʻtish', main: 'Asosiy menyu', practice: 'Mashq', interviews: 'Suhbatlarim', language: 'Til', privacy: 'Maxfiylik' },
+  nav: { skip: 'Asosiy matnga oʻtish', main: 'Asosiy menyu', practice: 'Mashq', interviews: 'Hisobotlar', signIn: 'Kirish', language: 'Til', privacy: 'Maxfiylik' },
   home: {
     steps: [
-      { title: 'Muhim kundan oldingi mashq', text: 'Aynan bir ish uchun suhbatni oldindan mashq qiling. Vakansiya matnini joylang va stolga oʻtiring. Roʻyxatdan oʻtish shart emas.' },
+      { title: 'Muhim kundan oldingi mashq', text: 'Aynan bir ish uchun suhbatni oldindan mashq qiling. Beshta savol, har bir javobdan keyin baho va oxirida oʻzingizda qoladigan hisobot.' },
       { title: 'Savollar siz tanlagan ish haqida', text: 'Vakansiyadagi vazifa va talablar asosida beshta savol. Oʻz soʻzlaringiz bilan javob bering.' },
       { title: 'Siz javob berasiz, ular yozib boradi', text: 'Har bir javob aynan aytganlaringizga qarab 10 ballik baho oladi.' },
       { title: 'Keyin varaqni sizga oʻgirishadi', text: 'Bahoni va javobni eng koʻp yaxshilaydigan bitta oʻzgarishni koʻrasiz.' },
@@ -53,9 +53,9 @@ export const uz: Dictionary = {
     title: 'Hisobot: {job}', anyTitle: 'Suhbat hisoboti', example: 'Namuna',
     writing: 'Hisobot yozilmoqda', ready: 'Hisobot tayyor', reading: 'Beshta javobingiz oʻqilmoqda…',
     worked: 'Nima yaxshi chiqdi', heldBack: 'Nima xalaqit berdi', stronger: '{n}-savolga kuchliroq javob',
-    practice: 'Endi nimani mashq qilish kerak', answers: 'Javoblaringiz va izohlar', question: '{n}-savol',
-    guest: 'Hozircha bu hisobot faqat shu qurilmada.', guestLink: 'Saqlash va natijalarni kuzatish uchun kiring',
-    another: 'Yana bir suhbat boshlash', all: 'Barcha suhbatlarim', try: 'Oʻzingiz sinab koʻring',
+    practice: 'Endi nimani mashq qilish kerak', answers: 'Javoblaringiz', question: '{n}-savol',
+    guest: 'Hozircha bu hisobot faqat shu qurilmada.', guestLink: 'Kirib, hisobotni saqlash',
+    another: 'Yana mashq qilish', all: 'Barcha suhbatlarim', try: 'Oʻzingiz sinab koʻring',
   },
   dashboard: {
     title: 'Suhbatlarim', new: 'Yangi suhbat', signOut: 'Chiqish',

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Notice } from '@/components/notice'
 import { ReportView } from '@/components/report-view'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import type { InterviewQuestion } from '@/lib/db/types'
 import { useI18n } from '@/lib/i18n/client'
 import { reduceReport, START } from '@/lib/report-state'
 
-export function ReportStream({ id, questions }: { id: string; questions: InterviewQuestion[] }) {
+export function ReportStream({ id, questions, title, actions }: { id: string; questions: InterviewQuestion[]; title: ReactNode; actions: ReactNode }) {
   const { t } = useI18n()
   const [state, dispatch] = useReducer(reduceReport, START)
   const started = useRef(false)
@@ -60,17 +60,17 @@ export function ReportStream({ id, questions }: { id: string; questions: Intervi
         <>
           {!noticeRead && (
             <Notice notice={t.notice.reportFailed} onClose={() => setNoticeRead(true)}>
-              <Button className="h-12 px-6 text-base" onClick={run}>{t.interview.retry}</Button>
+              <Button onClick={run}>{t.interview.retry}</Button>
             </Notice>
           )}
-          <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <p className="w-full text-2xl font-medium">{t.notice.reportFailed.title}</p>
-            <Button className="h-12 px-6 text-base" onClick={run}>{t.interview.retry}</Button>
-            <Link href="/example" className="font-semibold underline underline-offset-4">{t.notice.seeExample}</Link>
+            <Button onClick={run}>{t.interview.retry}</Button>
+            <Link href="/example" className="plain">{t.notice.seeExample}</Link>
           </div>
         </>
       )}
-      <ReportView report={state.status === 'error' ? {} : state.report} questions={questions} streaming={state.status === 'streaming'} />
+      <ReportView report={state.status === 'error' ? {} : state.report} questions={questions} streaming={state.status === 'streaming'} title={title} actions={actions} />
     </>
   )
 }

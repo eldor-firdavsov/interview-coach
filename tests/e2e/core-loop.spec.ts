@@ -3,8 +3,6 @@ import { answerAll, start, test } from './helpers'
 
 test('a guest goes from job description to saved report', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Start interview' }).click()
-  await expect(page.getByRole('heading', { name: 'Leave with all five' })).toBeInViewport()
   await page.getByRole('button', { name: 'Frontend engineer' }).click()
   await page.getByRole('button', { name: 'Start interview' }).click()
 
@@ -22,14 +20,15 @@ test('a guest goes from job description to saved report', async ({ page }) => {
 
   await page.getByRole('link', { name: 'See your report' }).click()
   const complete = async () => {
-    for (const name of ['What worked', 'What held you back', 'A stronger answer to question 1', 'Practice next', 'Your answers, marked up']) {
+    for (const name of ['What worked', 'What held you back', 'A stronger answer to question 1', 'Practice next', 'Your answers']) {
       await expect(page.getByRole('heading', { name })).toBeVisible()
     }
     await expect(page.getByText('Clear answers that need more evidence.')).toBeVisible()
+    await page.locator('summary', { hasText: 'Why does this role interest you?' }).click() // Opens what they wrote.
     await expect(page.getByRole('paragraph').filter({ hasText: 'This is my answer to question 5.' })).toBeVisible()
   }
   await complete()
-  await expect(page.getByRole('link', { name: 'Sign in to save this and track your progress' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in to save it' })).toBeVisible()
   await page.reload()
   await complete()
 })

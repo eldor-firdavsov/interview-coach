@@ -1,28 +1,57 @@
 'use client'
 
 import Image, { type StaticImageData } from 'next/image'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import type { RoomOptions } from './scene'
+import { clearArea } from './frame'
+import { blend, type Motion, SEATED, smooth } from './motion'
+import morning from './pictures/morning.webp'
+import type { Posting } from './scene'
+import type { Sheet } from './sheet'
 
-// Fonts arrive in parts, one per alphabet. This asks for the Latin, Cyrillic and Uzbek ones, if the font has them.
-const LETTERS = 'AaЯяʻ'
-
-type Props = Pick<RoomOptions, 'layout' | 'posting' | 'motion' | 'notes'> & {
+/** What a page shows in the room behind it. */
+export type RoomView = {
   /** Shown instead of the moving room when a visitor prefers no motion or their device can't draw it. */
   picture: StaticImageData
-  className?: string
+  posting: Posting
+  motion: (dt: number) => Motion
+  /** The pages of notes, one per question. `current` is the one being written. */
+  notes: () => { sheets: Sheet[]; current: number }
+  /** The sheet the camera keeps clear of. */
+  sheet?: RefObject<HTMLElement | null>
 }
 
-/** The interview room. It is decoration: everything it shows is also written on the page. */
-export function Room({ picture, className, ...options }: Props) {
+const nothing: RoomView = {
+  picture: morning, posting: { title: '', company: null }, motion: () => ({ ...SEATED, shot: 0, sit: 0 }),
+  notes: () => ({ sheets: [{ heading: '', outOf: '', score: null, tip: '' }], current: 0 }),
+}
+
+const Enter = createContext<(view: RefObject<RoomView>) => void>(() => {})
+
+/** Shows this page's view of the room. The camera walks there from wherever the last page left it. */
+export function useRoom(view: RoomView) {
+  const enter = useContext(Enter)
+  const latest = useRef(view)
+  useLayoutEffect(() => { latest.current = view })
+  // Next.js hides pages instead of removing them, and runs this again when one comes back.
+  useEffect(() => enter(latest), [enter, view.picture])
+}
+
+/** The interview room behind every page. It is decoration: everything it shows is also written on the page. */
+export function RoomStage({ children }: { children: ReactNode }) {
   const holder = useRef<HTMLDivElement>(null)
-  const latest = useRef(options)
+  const view = useRef<RefObject<RoomView>>({ current: nothing })
+  const shown = useRef<Motion>(undefined)
+  const walk = useRef({ from: SEATED, time: 1 })
+  const [picture, setPicture] = useState(morning)
   const [state, setState] = useState<'loading' | 'live' | 'picture'>('loading')
 
-  useLayoutEffect(() => { latest.current = options })
+  const enter = useCallback((next: RefObject<RoomView>) => {
+    if (view.current !== next && shown.current) walk.current = { from: shown.current, time: 0 }
+    view.current = next
+    setPicture(next.current.picture)
+  }, [])
 
-  // Next.js hides pages instead of removing them, so leaving stops the room and coming back starts it again.
   useEffect(() => {
     let left = false
     let stop = () => {}
@@ -31,23 +60,32 @@ export function Room({ picture, className, ...options }: Props) {
       stop = () => {}
       if (!left) setState('picture')
     }
+    const sheet = () => view.current.current.sheet?.current?.getBoundingClientRect()
 
     async function start() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return showPicture()
-      const styles = getComputedStyle(document.documentElement)
-      const fonts = { display: styles.getPropertyValue('--font-display'), text: styles.getPropertyValue('--font-body') }
-      const [{ startRoom }] = await Promise.all([
-        import('./scene'),
-        document.fonts.load(`800 90px ${fonts.display}`, LETTERS),
-        document.fonts.load(`600 40px ${fonts.text}`, LETTERS),
-        document.fonts.load(`400 30px ${fonts.text}`, LETTERS),
-      ])
+      const { startRoom } = await import('./scene')
       if (left) return
-      const { layout, posting } = latest.current
+      const font = getComputedStyle(document.body).fontFamily
       stop = startRoom({
-        container: holder.current!, fonts, layout, posting,
-        motion: dt => latest.current.motion(dt),
-        notes: () => latest.current.notes(),
+        container: holder.current!, fonts: { display: font, text: font },
+        posting: () => view.current.current.posting,
+        notes: () => view.current.current.notes(),
+        motion: dt => {
+          const now = view.current.current.motion(dt)
+          const { from } = walk.current
+          const time = walk.current.time = Math.min(1, walk.current.time + dt / 1.3)
+          return shown.current = time < 1 ? blend(from, now, smooth(0, 1, time)) : now
+        },
+        clear: () => {
+          const box = sheet()
+          // Where the sheet lies before scrolling, so reading on doesn't move the camera.
+          return box && clearArea(innerWidth, innerHeight, { left: box.left, right: box.right, top: box.top + scrollY })
+        },
+        covered: () => {
+          const box = sheet()
+          return !!box && box.top < 0 && box.bottom > innerHeight && box.width > innerWidth * 0.93
+        },
         onReady: () => { if (!left) setState('live') },
         onFail: showPicture,
       })
@@ -65,9 +103,14 @@ export function Room({ picture, className, ...options }: Props) {
   }, [])
 
   return (
-    <div aria-hidden data-room={state} className={cn('overflow-hidden bg-room', className)}>
-      {state === 'picture' && <Image src={picture} alt="" fill sizes="100vw" className="object-cover object-[68%_50%]" />}
-      <div ref={holder} className={cn('absolute inset-0 transition-opacity duration-700', state !== 'live' && 'opacity-0')} />
-    </div>
+    <Enter value={enter}>
+      <div aria-hidden data-room={state} className="fixed inset-0 -z-10 overflow-hidden bg-room">
+        {state === 'picture' && (
+          <Image key={picture.src} src={picture} alt="" fill sizes="100vw" className="animate-in object-cover object-[62%_30%] duration-700 fade-in" />
+        )}
+        <div ref={holder} className={cn('absolute inset-0 transition-opacity duration-700', state !== 'live' && 'opacity-0')} />
+      </div>
+      {children}
+    </Enter>
   )
 }

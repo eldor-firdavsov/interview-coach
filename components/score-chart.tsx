@@ -20,7 +20,7 @@ export function ScoreChart({ points }: { points: { date: string; score: number }
           <Tooltip
             cursor={{ stroke: 'var(--input)' }}
             content={({ active, payload }) => active && payload?.[0] ? (
-              <div className="border border-border bg-popover px-3 py-2 text-sm text-popover-foreground">
+              <div className="rounded-xl bg-foreground px-3 py-2 text-sm text-background">
                 <span className="font-bold">{payload[0].payload.score} {t.interview.outOf}</span><br />{formatDate(payload[0].payload.date, locale)}
               </div>
             ) : null}

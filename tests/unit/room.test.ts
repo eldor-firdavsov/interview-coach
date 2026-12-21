@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { advance, type Motion, nightVisit, readingBack, REPORT, SEATED, storyAt, takeSeat, targetFor, wrap } from '@/components/room/motion'
+import { clearArea } from '@/components/room/frame'
+import { advance, blend, follow, type Motion, nightVisit, readingBack, REPORT, SEATED, storyAt, takeSeat, targetFor, wrap } from '@/components/room/motion'
 
 const run = (from: Motion, target: ReturnType<typeof targetFor>, seconds: number) => {
   let now = from
@@ -95,5 +96,37 @@ describe('the other pages', () => {
   it('a missing page stays outside the conversation', () => {
     for (let s = 0; s < 60; s++) expect(nightVisit(s)).toMatchObject({ write: 0, turn: 0, fan: 0 })
     expect(Math.max(...Array.from({ length: 60 }, (_, s) => nightVisit(s).shot))).toBeLessThan(0.4)
+  })
+})
+
+describe('fitting the room around a sheet', () => {
+  it('uses the space above a sheet at the bottom', () => {
+    const area = clearArea(1440, 900, { left: 330, right: 1110, top: 450 })
+    expect(area.y + area.height).toBeCloseTo(0.5)
+    expect(area.x + area.width / 2).toBeCloseTo(0.5)
+  })
+  it('uses the space beside a tall sheet at the edge', () => {
+    const area = clearArea(1440, 900, { left: 40, right: 660, top: 120 })
+    expect(area.x).toBeCloseTo(660 / 1440)
+    expect(area.x + area.width).toBeCloseTo(1)
+  })
+  it('never shrinks to nothing when a sheet covers the screen', () => {
+    const area = clearArea(390, 844, { left: 8, right: 382, top: 0 })
+    expect(area.height).toBeGreaterThan(0.2)
+    expect(area.width).toBeGreaterThan(0.2)
+  })
+})
+
+describe('moving between pages', () => {
+  it('walks from one page to the next without a jump', () => {
+    expect(blend(SEATED, REPORT, 0)).toEqual(SEATED)
+    expect(blend(SEATED, REPORT, 1)).toEqual(REPORT)
+    expect(blend(SEATED, REPORT, 0.5).shot).toBeCloseTo(2.5)
+  })
+  it('catches up with a story that moved on', () => {
+    let now = SEATED
+    for (let i = 0; i < 120; i++) now = follow(now, REPORT, 1 / 60)
+    expect(now.shot).toBeCloseTo(4, 2)
+    expect(now.fan).toBeCloseTo(1, 2)
   })
 })
