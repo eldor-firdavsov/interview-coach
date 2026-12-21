@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { generateQuestions, scoreAnswer, streamReport, type ReportEvent } from '@/lib/ai/coach'
 import { AllProvidersFailedError } from '@/lib/ai/fallback'
 import type { RoleLevel } from '@/lib/ai/schemas'
-import { currentPosition, toInterview, type Interview } from './types'
+import { currentPosition, interviewTitle, toInterview, type Interview, type InterviewSummary } from './types'
 
 const LIMITS = ['limit_guest', 'limit_ip', 'limit_user'] as const
 export type StartError = (typeof LIMITS)[number] | 'busy'
@@ -55,6 +55,19 @@ export async function getInterview(db: SupabaseClient, id: string): Promise<Inte
     .maybeSingle()
   if (error) throw error
   return data && toInterview(data)
+}
+
+/** The user's interviews, newest first. */
+export async function listInterviews(db: SupabaseClient): Promise<InterviewSummary[]> {
+  const { data, error } = await db
+    .from('interview_sessions')
+    .select('id, status, job_title, company, overall_score, created_at, completed_at')
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data.map(row => ({
+    id: row.id, title: interviewTitle({ jobTitle: row.job_title, company: row.company }),
+    createdAt: row.created_at, completedAt: row.completed_at, status: row.status, overallScore: row.overall_score,
+  }))
 }
 
 export type SubmitResult =

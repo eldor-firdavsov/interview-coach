@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { addUser, asUser, createDb, type TestUser } from './harness'
 
 const JD = 'We need an engineer. '.repeat(10)
@@ -12,6 +12,8 @@ beforeEach(async () => {
   db = await createDb()
   member = await addUser(db, { isGuest: false })
 })
+
+afterEach(() => db.close())
 
 const reserve = (u: TestUser, ip = 'ip-a') => asUser(db, u, async tx =>
   (await tx.query<{ id: string }>('select reserve_session($1) as id', [ip])).rows[0].id)

@@ -17,11 +17,17 @@ const supabaseStubs = `
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 
+let template: Promise<PGlite> | undefined
+
+/** A fresh database with the migration applied. Copies one prepared database, which is much faster. */
 export async function createDb(): Promise<PGlite> {
-  const db = new PGlite()
-  await db.exec(supabaseStubs)
-  await db.exec(migration)
-  return db
+  template ??= (async () => {
+    const db = await PGlite.create()
+    await db.exec(supabaseStubs)
+    await db.exec(migration)
+    return db
+  })()
+  return (await (await template).clone()) as PGlite
 }
 
 export type TestUser = { id: string; isGuest: boolean }

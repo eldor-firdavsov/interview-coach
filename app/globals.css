@@ -77,6 +77,7 @@
   --marker: #ffe45c;
   --marker-foreground: #17204a;
   --correction: #b3204d;
+  --chart-line: #2342c6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -102,6 +103,7 @@
     --marker: #f2d43d;
     --marker-foreground: #131937;
     --correction: #ff9db6;
+    --chart-line: #8199ff;
   }
 }
 
@@ -114,4 +116,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* The one moment of motion: the highlighter sweeps across a phrase on the landing page. */
+.marked {
+  color: var(--marker-foreground);
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.15em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marked-sweep { animation: sweep 700ms 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes sweep {
+  from { background-size: 0% 100%; color: inherit; }
 }

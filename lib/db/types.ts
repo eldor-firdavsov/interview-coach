@@ -42,3 +42,16 @@ export function currentPosition(interview: Interview): number | null {
 export function interviewTitle({ jobTitle, company }: Pick<Interview, 'jobTitle' | 'company'>): string {
   return [jobTitle ?? 'Untitled role', company].filter(Boolean).join(' · ')
 }
+
+export type InterviewSummary = {
+  id: string; title: string; createdAt: string; completedAt: string | null
+  status: Interview['status']; overallScore: number | null
+}
+
+/** Scores of completed interviews, oldest first. */
+export function trend(items: InterviewSummary[]): { date: string; score: number }[] {
+  return items
+    .flatMap(i => (i.status === 'completed' && i.completedAt && i.overallScore !== null
+      ? [{ date: i.completedAt, score: i.overallScore }] : []))
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+}
