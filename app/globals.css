@@ -10,9 +10,9 @@
   --color-marker-foreground: var(--marker-foreground);
   --color-correction: var(--correction);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-coach);
-  --font-serif: var(--font-candidate);
-  --font-heading: var(--font-coach);
+  --color-room: var(--room);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,65 +51,66 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* The coach writes in ballpoint blue and marks with a yellow highlighter.
-   The candidate's own words are always set in the serif. */
+/* Colors come from the interview room: teal walls, a red chair, and yellow curtains for anything you press. */
 :root {
   color-scheme: light dark;
   --radius: 0.375rem;
-  --background: #f5f7fb;
-  --foreground: #17204a;
+  --room: #17312f;
+  --background: #edf4f2;
+  --foreground: #17312f;
   --card: #ffffff;
-  --card-foreground: #17204a;
+  --card-foreground: #17312f;
   --popover: #ffffff;
-  --popover-foreground: #17204a;
-  --primary: #2342c6;
+  --popover-foreground: #17312f;
+  --primary: #14625c;
   --primary-foreground: #ffffff;
-  --secondary: #e4e9f6;
-  --secondary-foreground: #17204a;
-  --muted: #e9edf7;
-  --muted-foreground: #515a80;
-  --accent: #e4e9f6;
-  --accent-foreground: #17204a;
-  --destructive: #b3204d;
-  --border: #cfd6ea;
-  --input: #8892b8;
-  --ring: #2342c6;
-  --marker: #ffe45c;
-  --marker-foreground: #17204a;
-  --correction: #b3204d;
-  --chart-line: #2342c6;
+  --secondary: #dbe8e5;
+  --secondary-foreground: #17312f;
+  --muted: #e3eeeb;
+  --muted-foreground: #4a625f;
+  --accent: #dbe8e5;
+  --accent-foreground: #17312f;
+  --destructive: #b3321a;
+  --border: #c5d8d4;
+  --input: #7d9793;
+  --ring: #14625c;
+  --marker: #ffcf4a;
+  --marker-foreground: #3a1c10;
+  --correction: #b3321a;
+  --chart-line: #14625c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #131937;
-    --foreground: #e8ecfb;
-    --card: #1b2349;
-    --card-foreground: #e8ecfb;
-    --popover: #1b2349;
-    --popover-foreground: #e8ecfb;
-    --primary: #a9baff;
-    --primary-foreground: #131937;
-    --secondary: #29325f;
-    --secondary-foreground: #e8ecfb;
-    --muted: #222b57;
-    --muted-foreground: #aab3d8;
-    --accent: #29325f;
-    --accent-foreground: #e8ecfb;
-    --destructive: #ff9db6;
-    --border: #343f72;
-    --input: #6f7bb0;
-    --ring: #a9baff;
-    --marker: #f2d43d;
-    --marker-foreground: #131937;
-    --correction: #ff9db6;
-    --chart-line: #8199ff;
+    --background: #122826;
+    --foreground: #edf6f3;
+    --card: #1a3735;
+    --card-foreground: #edf6f3;
+    --popover: #1a3735;
+    --popover-foreground: #edf6f3;
+    --primary: #8ed6ca;
+    --primary-foreground: #122826;
+    --secondary: #234643;
+    --secondary-foreground: #edf6f3;
+    --muted: #1f403d;
+    --muted-foreground: #a8c5bf;
+    --accent: #234643;
+    --accent-foreground: #edf6f3;
+    --destructive: #ff9c84;
+    --border: #2d524e;
+    --input: #64877f;
+    --ring: #ffcf4a;
+    --marker: #ffcf4a;
+    --marker-foreground: #3a1c10;
+    --correction: #ff9c84;
+    --chart-line: #5fb5a8;
   }
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background font-sans text-foreground; }
+  h1, h2 { @apply font-heading font-extrabold tracking-tight; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 }
@@ -118,18 +119,17 @@
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The one moment of motion: the highlighter sweeps across a phrase on the landing page. */
-.marked {
-  color: var(--marker-foreground);
-  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding: 0.05em 0.15em;
-  margin: 0 -0.15em;
+/* On the home page the header floats over the room, and the footer closes it off. */
+html:has(.story:not([style*="display: none"])) { scroll-behavior: smooth; }
+body:has(.story:not([style*="display: none"])) {
+  .site-header { position: fixed; z-index: 20; pointer-events: none; }
+  .site-header a { pointer-events: auto; }
+  .site-header nav a { background: var(--room); color: #fff; }
+  .site-header nav a:hover { background: #24524e; }
+  .story :focus-visible { outline-color: var(--marker); }
+  footer { background: var(--room); color: #fff; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .marked-sweep { animation: sweep 700ms 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-}
-@keyframes sweep {
-  from { background-size: 0% 100%; color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.story:not([style*="display: none"])) { scroll-behavior: auto; }
+  .story-step { min-height: 100svh; }
 }

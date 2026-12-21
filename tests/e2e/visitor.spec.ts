@@ -47,3 +47,31 @@ test('the privacy page is linked from the home page', async ({ page }) => {
   await expect(page).toHaveURL('/privacy')
   await expect(page.getByRole('heading', { name: 'Deleting your data' })).toBeVisible()
 })
+
+test('visitors who prefer no motion get a picture of the room', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[data-room=picture] img')).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(0)
+})
+
+test('the room appears for everyone else, moving or as a picture', async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage()
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/')
+  await expect(page.locator('[data-room=live], [data-room=picture]')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('link', { name: 'See an example report' }).click()
+  await expect(page.getByRole('heading', { name: 'Report for Frontend Engineer' })).toBeVisible()
+  await page.goBack() // The room was put away while hidden, and has to come back.
+  await expect(page.locator('[data-room=live], [data-room=picture]').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('heading', { name: 'Sit down before it counts' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the job description label belongs to the form on screen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page).toHaveURL('/interview/new')
+  await page.getByText('Job description', { exact: true }).filter({ visible: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Job description' })).toBeFocused()
+})

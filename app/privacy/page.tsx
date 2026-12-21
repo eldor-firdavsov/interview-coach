@@ -10,7 +10,7 @@ const CONTACT = 'firdavsove1@gmail.com'
 export default function PrivacyPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-5 pt-8 pb-20 leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-      <h1 className="text-3xl font-bold tracking-tight">Privacy</h1>
+      <h1 className="text-3xl">Privacy</h1>
       <p className="text-muted-foreground">Last updated December 21, 2026</p>
       <p>
         Markup is a personal project for practicing job interviews. It has no ads or analytics, and your data is not sold.

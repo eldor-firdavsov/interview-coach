@@ -11,7 +11,7 @@ type Props = { report: DeepPartial<Report>; questions: InterviewQuestion[]; stre
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
-    <h2 className="mb-3 text-xl font-bold tracking-tight">{title}</h2>
+    <h2 className="mb-3 text-xl">{title}</h2>
     {children}
   </section>
 )
@@ -44,7 +44,7 @@ export function ReportView({ report, questions, streaming = false }: Props) {
       {report.strongerAnswer && (
         <Section title={`A stronger answer to question ${weakest(scored).position}`}>
           <p className="mb-4 max-w-prose text-muted-foreground">{weakest(scored).text}</p>
-          <p className="max-w-prose bg-card p-6 font-serif text-lg leading-relaxed ring-1 ring-border">{report.strongerAnswer}</p>
+          <p className="max-w-prose bg-card p-6 text-lg leading-relaxed ring-1 ring-border">{report.strongerAnswer}</p>
         </Section>
       )}
 

@@ -2,11 +2,11 @@ import Link from 'next/link'
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
-      <Link href="/" className="text-lg font-bold tracking-tight">
-        <span className="bg-marker px-1.5 py-0.5 text-marker-foreground">Markup</span>
+    <header className="site-header flex h-19 w-full items-center justify-between px-5 md:px-14">
+      <Link href="/" className="rounded-md bg-marker px-3 py-1.5 font-heading text-xl font-extrabold tracking-tight text-marker-foreground">
+        Markup
       </Link>
-      <nav aria-label="Main" className="flex gap-1 text-sm font-medium">
+      <nav aria-label="Main" className="flex gap-1.5 text-sm font-semibold">
         <Link href="/interview/new" className="rounded-md px-3 py-2.5 hover:bg-secondary">Practice</Link>
         <Link href="/dashboard" className="rounded-md px-3 py-2.5 hover:bg-secondary">Your interviews</Link>
       </nav>

@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { advance, type Motion, REPORT, SEATED, storyAt, targetFor, wrap } from '@/components/room/motion'
+
+const run = (from: Motion, target: ReturnType<typeof targetFor>, seconds: number) => {
+  let now = from
+  for (let i = 0; i < seconds * 60; i++) now = advance(now, target, 1 / 60)
+  return now
+}
+
+describe('the home page story', () => {
+  it('starts outside the conversation and ends with all five notes on the table', () => {
+    expect(storyAt(0)).toMatchObject({ shot: 0, day: 0, write: 0, turn: 0, fan: 0 })
+    expect(storyAt(1)).toMatchObject({ shot: 4, day: 4, write: 1, turn: 1, fan: 1 })
+  })
+  it('finishes the notes before turning the page, and turns it before spreading the rest', () => {
+    for (let p = 0; p <= 1; p += 0.01) {
+      const m = storyAt(p)
+      if (m.turn > 0) expect(m.write).toBe(1)
+      if (m.fan > 0) expect(m.turn).toBe(1)
+    }
+  })
+  it('stays inside the story when a page bounces past either end', () => {
+    expect(storyAt(-0.2)).toEqual(storyAt(0))
+    expect(storyAt(1.2)).toEqual(storyAt(1))
+  })
+})
+
+describe('the interview', () => {
+  it('goes from morning at the first question to night at the last', () => {
+    expect(targetFor('answering', 1, 5).day).toBe(0)
+    expect(targetFor('answering', 5, 5).day).toBe(4)
+  })
+  it('never finishes the notes while the score is still on its way', () => {
+    const waiting = run(SEATED, targetFor('writing', 1, 5), 60)
+    expect(waiting.write).toBeGreaterThan(0.5)
+    expect(waiting.write).toBeLessThan(1)
+    expect(waiting.turn).toBe(0)
+  })
+  it('turns the finished page around once the score arrives', () => {
+    let now = SEATED
+    const target = targetFor('scored', 1, 5)
+    for (let i = 0; i < 300; i++) {
+      now = advance(now, target, 1 / 60)
+      if (now.turn > 0) expect(now.write).toBe(1)
+    }
+    expect(now.turn).toBe(1)
+    expect(now.shot).toBeCloseTo(3, 1)
+  })
+  it('clears the page only after it has been turned back for the next question', () => {
+    let now = run(SEATED, targetFor('scored', 1, 5), 5)
+    const target = targetFor('answering', 2, 5)
+    for (let i = 0; i < 300; i++) {
+      now = advance(now, target, 1 / 60)
+      if (now.turn > 0) expect(now.write).toBe(1)
+    }
+    expect(now).toMatchObject({ write: 0, turn: 0 })
+  })
+  it('settles on the same picture at 20 and at 120 frames a second', () => {
+    const at = (fps: number) => {
+      let now = SEATED
+      for (let i = 0; i < fps * 6; i++) now = advance(now, targetFor('scored', 3, 5), 1 / fps)
+      return now
+    }
+    expect(at(20).shot).toBeCloseTo(at(120).shot, 2)
+    expect(at(20).day).toBeCloseTo(at(120).day, 2)
+  })
+  it('shows every note on the report', () => expect(REPORT).toMatchObject({ day: 4, fan: 1 }))
+})
+
+describe('writing a tip on the paper', () => {
+  const measure = (s: string) => s.length
+  it('breaks between words', () => expect(wrap('Add a number that shows it', 10, measure)).toEqual(['Add a', 'number', 'that shows', 'it']))
+  it('breaks a word that is wider than the paper', () => expect(wrap('aaaaaaaaaaaa b', 5, measure)).toEqual(['aaaaa', 'aaaaa', 'aa b']))
+  it('writes nothing for an empty tip', () => expect(wrap('  ', 5, measure)).toEqual([]))
+})

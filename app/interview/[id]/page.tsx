@@ -19,8 +19,9 @@ export default async function InterviewPage({ params }: PageProps<'/interview/[i
   if (position === null) redirect(`/interview/${id}/report`)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-20">
-      <InterviewRunner id={id} questions={interview.questions} startAt={position} />
-    </div>
+    <InterviewRunner
+      id={id} questions={interview.questions} startAt={position}
+      posting={{ title: interview.jobTitle ?? 'Your next job', company: interview.company }}
+    />
   )
 }

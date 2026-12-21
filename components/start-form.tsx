@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useState, type FormEvent } from 'react'
 import { useTurnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -17,7 +17,8 @@ const LEVELS: { value: RoleLevel; label: string }[] = [
   { value: 'junior', label: 'Junior' }, { value: 'mid', label: 'Mid' }, { value: 'senior', label: 'Senior' },
 ]
 
-export function StartForm() {
+export function StartForm({ compact = false }: { compact?: boolean }) {
+  const id = useId() // Next.js can keep two pages with this form in the document at once.
   const router = useRouter()
   const turnstile = useTurnstile()
   const [text, setText] = useState('')
@@ -74,11 +75,11 @@ export function StartForm() {
   }
 
   return (
-    <form onSubmit={start} className="space-y-6">
+    <form onSubmit={start} className={compact ? 'space-y-4' : 'space-y-6'}>
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <Label htmlFor="jd" className="text-base">Job description</Label>
-          <p id="jd-help" className={`text-sm ${tooLong ? 'text-destructive' : 'text-muted-foreground'}`}>
+          <Label htmlFor={id} className="text-base">Job description</Label>
+          <p id={`${id}-help`} className={`text-sm ${tooLong ? 'text-destructive' : 'text-muted-foreground'}`}>
             {tooLong
               ? `${(length - JOB_DESCRIPTION.max).toLocaleString('en')} characters too long`
               : length > 0 && tooShort
@@ -87,9 +88,9 @@ export function StartForm() {
           </p>
         </div>
         <Textarea
-          id="jd" value={text} onChange={e => setText(e.target.value)} disabled={busy}
-          aria-describedby="jd-help" placeholder="Paste the whole posting, including duties and requirements."
-          className="field-sizing-fixed h-72 resize-y bg-card p-4 text-base leading-relaxed md:text-base"
+          id={id} value={text} onChange={e => setText(e.target.value)} disabled={busy}
+          aria-describedby={`${id}-help`} placeholder="Paste the whole posting, including duties and requirements."
+          className={`${compact ? 'h-36' : 'h-72'} field-sizing-fixed resize-y bg-card p-4 text-base leading-relaxed md:text-base`}
         />
         <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
           <span className="text-muted-foreground">Or use a sample job description:</span>

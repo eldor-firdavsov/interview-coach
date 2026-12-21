@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { LinkButton } from '@/components/link-button'
 import { MarkedAnswer } from '@/components/marked-answer'
+import { InterviewRoom } from '@/components/room/interview-room'
+import type { Phase } from '@/components/room/motion'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -11,9 +13,12 @@ import type { InterviewQuestion } from '@/lib/db/types'
 import { ANSWER, textLength } from '@/lib/limits'
 import { TYPE_LABEL } from './labels'
 
-type Props = { id: string; questions: InterviewQuestion[]; startAt: number }
+type Props = {
+  id: string; questions: InterviewQuestion[]; startAt: number
+  posting: { title: string; company: string | null }
+}
 
-export function InterviewRunner({ id, questions, startAt }: Props) {
+export function InterviewRunner({ id, questions, startAt, posting }: Props) {
   const [position, setPosition] = useState(startAt)
   const question = questions[position - 1]
   const [draft, setDraft] = useState(question.answer?.text ?? '')
@@ -63,15 +68,22 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
   }
 
   const length = textLength(draft)
+  const phase: Phase = result ? 'scored' : sending ? 'writing' : 'answering'
   return (
-    <div>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <InterviewRoom
+        phase={phase} position={position} total={questions.length} result={result} posting={posting}
+        // On a phone the room stays in view only while there is something happening in it.
+        className={`${phase === 'answering' ? 'relative' : 'sticky top-0 z-10'} h-[32svh] lg:sticky lg:top-0 lg:order-2 lg:h-[calc(100svh-4.75rem)]`}
+      />
+      <div className="mx-auto w-full max-w-2xl px-5 pt-7 pb-16 lg:px-14 lg:pt-10">
       <div aria-hidden className="mb-6 flex gap-1.5">
         {questions.map(q => (
           <span key={q.id} className={`h-1.5 flex-1 ${q.position < position || (q.position === position && result) ? 'bg-primary' : 'bg-border'}`} />
         ))}
       </div>
       <p className="font-medium text-muted-foreground">Question {position} of {questions.length} · {TYPE_LABEL[question.type]}</p>
-      <h1 ref={heading} tabIndex={-1} className="mt-2 mb-8 text-2xl leading-snug font-bold tracking-tight outline-none sm:text-3xl">
+      <h1 ref={heading} tabIndex={-1} className="mt-2 mb-8 text-2xl leading-snug outline-none xl:text-[2.1rem]">
         {question.text}
       </h1>
 
@@ -81,7 +93,7 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
           <Textarea
             id="answer" value={draft} onChange={e => setDraft(e.target.value)} readOnly={saved || sending}
             aria-describedby="answer-help"
-            className="field-sizing-fixed h-64 resize-y bg-card p-4 font-serif text-lg leading-relaxed md:text-lg"
+            className="field-sizing-fixed h-56 resize-y bg-card p-4 text-lg leading-relaxed md:text-lg"
           />
           <p id="answer-help" className={`text-sm ${length > ANSWER.max ? 'text-destructive' : 'text-muted-foreground'}`}>
             {length > ANSWER.max
@@ -113,6 +125,7 @@ export function InterviewRunner({ id, questions, startAt }: Props) {
             : <LinkButton href={`/interview/${id}/report`} className="h-12 px-6">See your report</LinkButton>}
         </div>
       )}
+      </div>
     </div>
   )
 }

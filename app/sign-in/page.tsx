@@ -20,7 +20,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>
     if (params.merge === 'expired') {
       return (
         <div className="mx-auto w-full max-w-md px-5 pt-8 pb-20">
-          <h1 className="text-3xl font-bold tracking-tight">Your guest interviews couldn&apos;t be moved</h1>
+          <h1 className="text-3xl">Your guest interviews couldn&apos;t be moved</h1>
           <p className="mt-3 mb-6 text-lg text-muted-foreground">Too much time passed after you signed in, so this browser can no longer prove they were yours. New interviews are saved to your account.</p>
           <LinkButton href="/dashboard">Go to your interviews</LinkButton>
         </div>
@@ -29,7 +29,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>
     if (params.merge !== 'failed') redirect(next)
     return (
       <div className="mx-auto w-full max-w-md px-5 pt-8 pb-20">
-        <h1 className="text-3xl font-bold tracking-tight">You&apos;re signed in, but one step is left</h1>
+        <h1 className="text-3xl">You&apos;re signed in, but one step is left</h1>
         <p className="mt-3 mb-6 text-lg text-muted-foreground">Your guest interviews are safe, but they couldn&apos;t be moved into your account yet.</p>
         <form action={retryMerge}><Button type="submit" className="h-12 w-full text-base">Move my interviews</Button></form>
       </div>
@@ -38,7 +38,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>
 
   return (
     <div className="mx-auto w-full max-w-md px-5 pt-8 pb-20">
-      <h1 className="text-3xl font-bold tracking-tight">Sign in to keep your interviews</h1>
+      <h1 className="text-3xl">Sign in to keep your interviews</h1>
       <p className="mt-3 mb-8 text-lg text-muted-foreground">
         See past reports and how your scores change. {user?.isGuest && 'The interviews you did as a guest come with you.'}
       </p>

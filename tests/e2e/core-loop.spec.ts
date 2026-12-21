@@ -3,7 +3,8 @@ import { test } from './helpers'
 
 test('a guest goes from job description to saved report', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Try it, no sign-up' }).click()
+  await page.getByRole('link', { name: 'Start interview' }).click()
+  await expect(page.getByRole('heading', { name: 'Leave with all five' })).toBeInViewport()
   await page.getByRole('button', { name: 'Frontend engineer' }).click()
   await page.getByRole('button', { name: 'Start interview' }).click()
 

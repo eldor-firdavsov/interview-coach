@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { LinkButton } from '@/components/link-button'
 import { ReportStream } from '@/components/report-stream'
+import { ReportRoom } from '@/components/room/report-room'
 import { ReportView } from '@/components/report-view'
 import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { getInterview } from '@/lib/db/interviews'
-import { currentPosition, interviewTitle } from '@/lib/db/types'
+import { currentPosition } from '@/lib/db/types'
 
 export const metadata: Metadata = { title: 'Report' }
 // Everything here depends on who is asking, so there is nothing to show before the data arrives.
@@ -21,8 +22,12 @@ export default async function ReportPage({ params }: PageProps<'/interview/[id]/
   if (currentPosition(interview) !== null) redirect(`/interview/${id}`)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-20">
-      <h1 className="mb-8 text-lg font-semibold text-muted-foreground">Report for {interviewTitle(interview)}</h1>
+    <>
+      <ReportRoom questions={interview.questions} posting={{ title: interview.jobTitle ?? 'Your next job', company: interview.company }}>
+        <h1 className="text-4xl leading-none md:text-5xl">Report for {interview.jobTitle ?? 'your interview'}</h1>
+        {interview.company && <p className="mt-3 text-lg">{interview.company}</p>}
+      </ReportRoom>
+      <div className="mx-auto w-full max-w-4xl px-5 pt-10 pb-20">
       {interview.report
         ? <ReportView report={interview.report} questions={interview.questions} />
         : <ReportStream id={id} questions={interview.questions} />}
@@ -39,6 +44,7 @@ export default async function ReportPage({ params }: PageProps<'/interview/[id]/
           </>
         )}
       </div>
-    </div>
+      </div>
+    </>
   )
 }

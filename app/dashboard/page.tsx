@@ -24,7 +24,7 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-20">
       <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your interviews</h1>
+        <h1 className="text-3xl sm:text-5xl">Your interviews</h1>
         <div className="flex gap-3">
           <LinkButton href="/interview/new">New interview</LinkButton>
           <SignOutButton />
@@ -38,12 +38,12 @@ export default async function DashboardPage() {
       ) : (
         <>
           <section className="mb-12">
-            <h2 className="mb-4 text-xl font-bold tracking-tight">Score over time</h2>
+            <h2 className="mb-4 text-xl">Score over time</h2>
             {points.length >= 2
               ? <ScoreChart points={points} />
               : <p className="text-muted-foreground">Finish two interviews to see your trend.</p>}
           </section>
-          <h2 className="mb-2 text-xl font-bold tracking-tight">All interviews</h2>
+          <h2 className="mb-2 text-xl">All interviews</h2>
           <ul className="divide-y divide-border">
             {interviews.map(i => {
               const done = i.status === 'completed'
