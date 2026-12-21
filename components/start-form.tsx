@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useLayoutEffect, useState, type FormEvent } from 'react'
+import { Notice } from '@/components/notice'
 import { useTurnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -15,11 +16,17 @@ import { useDraft } from '@/lib/i18n/use-draft'
 import { JOB_DESCRIPTION, textLength } from '@/lib/limits'
 import type { Sample } from '@/lib/samples'
 
-type Problem = 'sign_in' | 'tomorrow' | 'offline' | 'failed'
+type Problem = 'startBusy' | 'startOffline' | 'startFailed'
 
-export function StartForm({ samples, compact = false }: { samples: Sample[]; compact?: boolean }) {
+type Props = {
+  samples: Sample[]; compact?: boolean
+  /** Tells the room beside the form what is going on. */
+  onChange?: (now: { ready: boolean; level: RoleLevel; busy: boolean }) => void
+}
+
+export function StartForm({ samples, compact = false, onChange }: Props) {
   const id = useId() // Next.js can keep two pages with this form in the document at once.
-  const { locale, t: { form: t } } = useI18n()
+  const { locale, t: { form: t, notice, interview } } = useI18n()
   const router = useRouter()
   const turnstile = useTurnstile()
   const [text, setText] = useState('')
@@ -27,6 +34,7 @@ export function StartForm({ samples, compact = false }: { samples: Sample[]; com
   const [level, setLevel] = useState<RoleLevel>('mid')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<Problem>()
+  const [botNoticeRead, setBotNoticeRead] = useState(false)
 
   const [hasSession, setHasSession] = useState(false)
 
@@ -44,9 +52,11 @@ export function StartForm({ samples, compact = false }: { samples: Sample[]; com
   const length = textLength(text)
   const tooShort = length < JOB_DESCRIPTION.min
   const tooLong = length > JOB_DESCRIPTION.max
+  const ready = !tooShort && !tooLong
+  useEffect(() => onChange?.({ ready, level, busy }), [onChange, ready, level, busy])
 
-  async function start(event: FormEvent) {
-    event.preventDefault()
+  async function start(event?: FormEvent) {
+    event?.preventDefault()
     setBusy(true)
     setProblem(undefined)
     try {
@@ -63,15 +73,14 @@ export function StartForm({ samples, compact = false }: { samples: Sample[]; com
       })
       const body = await res.json()
       if (res.ok) return router.push(`/interview/${body.id}`)
-      if (body.error === 'busy') return router.push('/example?busy=1')
       if (res.status === 401) { // The saved session is no longer valid, so start fresh next time.
         await supabase.auth.signOut({ scope: 'local' })
         setHasSession(false)
       }
-      setProblem(body.error === 'limit_user' ? 'tomorrow' : res.status === 429 ? 'sign_in' : 'failed')
+      setProblem(body.error === 'busy' ? 'startBusy' : 'startFailed')
     } catch (error) {
       console.error(error)
-      setProblem('offline')
+      setProblem('startOffline')
     }
     setBusy(false)
   }
@@ -92,7 +101,7 @@ export function StartForm({ samples, compact = false }: { samples: Sample[]; com
         <Textarea
           id={id} value={text} onChange={e => setText(e.target.value)} disabled={busy}
           aria-describedby={`${id}-help`} placeholder={t.placeholder}
-          className={`${compact ? 'h-36' : 'h-72'} field-sizing-fixed resize-y bg-card p-4 text-base leading-relaxed md:text-base`}
+          className={`${compact ? 'h-36' : 'h-56'} field-sizing-fixed resize-y bg-card p-4 text-base leading-relaxed md:text-base`}
         />
         <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
           <span className="text-muted-foreground">{t.samples}</span>
@@ -119,20 +128,21 @@ export function StartForm({ samples, compact = false }: { samples: Sample[]; com
       {!hasSession && turnstile.widget}
 
       <div className="space-y-3">
-        <Button type="submit" className="h-12 px-6 text-base" disabled={busy || tooShort || tooLong || !(hasSession || turnstile.ready)}>
+        <Button type="submit" className="h-12 px-6 text-base" disabled={busy || !ready || !(hasSession || turnstile.ready)}>
           {busy ? t.starting : t.start}
         </Button>
         <div aria-live="polite" className="max-w-prose">
           {busy && <p className="text-muted-foreground">{t.startingLong}</p>}
-          {!hasSession && turnstile.failed && <p className="text-destructive">{t.botCheck}</p>}
-          {problem === 'sign_in' && (
-            <p>{t.guestLimit} <Link href="/sign-in?next=/interview/new" className="font-semibold text-primary underline">{t.guestLimitLink}</Link>. {t.guestLimitAfter}</p>
-          )}
-          {problem === 'tomorrow' && <p>{t.dailyLimit}</p>}
-          {problem === 'offline' && <p className="text-destructive">{t.offline}</p>}
-          {problem === 'failed' && <p className="text-destructive">{t.failed}</p>}
         </div>
       </div>
+
+      {problem && (
+        <Notice notice={notice[problem]} onClose={() => setProblem(undefined)}>
+          <Button type="button" className="h-12 px-6 text-base" onClick={() => void start()}>{interview.retry}</Button>
+          {problem === 'startBusy' && <Link href="/example" className="font-semibold underline underline-offset-4">{notice.seeExample}</Link>}
+        </Notice>
+      )}
+      {!hasSession && turnstile.failed && !botNoticeRead && <Notice notice={notice.botCheck} onClose={() => setBotNoticeRead(true)} />}
     </form>
   )
 }

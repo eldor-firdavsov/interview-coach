@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { Notice } from '@/components/notice'
 import { ReportView } from '@/components/report-view'
 import { Button } from '@/components/ui/button'
 import type { ReportEvent } from '@/lib/ai/coach'
@@ -14,7 +15,10 @@ export function ReportStream({ id, questions }: { id: string; questions: Intervi
   const [state, dispatch] = useReducer(reduceReport, START)
   const started = useRef(false)
 
+  const [noticeRead, setNoticeRead] = useState(false)
+
   const run = useCallback(async () => {
+    setNoticeRead(false)
     dispatch({ type: 'reset' })
     let finished = false
     const handle = (line: string) => {
@@ -53,13 +57,18 @@ export function ReportStream({ id, questions }: { id: string; questions: Intervi
         {state.status === 'streaming' ? t.report.writing : state.status === 'done' ? t.report.ready : ''}
       </p>
       {state.status === 'error' && (
-        <div role="alert" className="mb-10 border-l-4 border-correction bg-card p-5">
-          <p className="mb-4">{t.report.failed}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button className="h-11 px-5 text-base" onClick={run}>{t.interview.retry}</Button>
-            <Link href="/example" className="font-medium text-primary underline">{t.report.seeExample}</Link>
+        <>
+          {!noticeRead && (
+            <Notice notice={t.notice.reportFailed} onClose={() => setNoticeRead(true)}>
+              <Button className="h-12 px-6 text-base" onClick={run}>{t.interview.retry}</Button>
+            </Notice>
+          )}
+          <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p className="w-full text-2xl font-medium">{t.notice.reportFailed.title}</p>
+            <Button className="h-12 px-6 text-base" onClick={run}>{t.interview.retry}</Button>
+            <Link href="/example" className="font-semibold underline underline-offset-4">{t.notice.seeExample}</Link>
           </div>
-        </div>
+        </>
       )}
       <ReportView report={state.status === 'error' ? {} : state.report} questions={questions} streaming={state.status === 'streaming'} />
     </>

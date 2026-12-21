@@ -1,6 +1,4 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import { BusyNote } from '@/components/busy-note'
 import { LinkButton } from '@/components/link-button'
 import { ReportRoom } from '@/components/room/report-room'
 import { ReportView } from '@/components/report-view'
@@ -23,7 +21,6 @@ export default async function ExamplePage() {
         <p className="mt-3 text-lg">{example.company}</p>
       </ReportRoom>
       <div className="mx-auto w-full max-w-4xl px-5 pt-10 pb-20">
-        <Suspense><BusyNote /></Suspense>
       <ReportView report={example.report} questions={example.questions} />
       <div className="mt-12 border-t border-border pt-8">
         <LinkButton href="/interview/new">{t.report.try}</LinkButton>

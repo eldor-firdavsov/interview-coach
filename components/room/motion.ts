@@ -70,6 +70,30 @@ export function advance(now: Motion, { phase, shot, day }: Target, dt: number): 
   }
 }
 
+type FormState = { ready: boolean; level: 'junior' | 'mid' | 'senior'; busy: boolean }
+
+/** The start page. A posting gets you a seat, a higher level a later hour, and starting makes the interviewer write. */
+export function takeSeat(now: Motion, { ready, level, busy }: FormState, dt: number): Motion {
+  const seated = ready || busy
+  const next = advance(now, {
+    phase: busy ? 'writing' : 'answering',
+    shot: busy ? 2 : seated ? 1 : 0,
+    day: { junior: 0, mid: 1, senior: 2.4 }[level],
+  }, dt)
+  // Walking over takes a moment, so the camera is slower here than between questions.
+  return { ...next, shot: mix(now.shot, next.shot, 0.5), sit: mix(now.sit, seated ? 1 : 0, 1 - Math.exp(-2.2 * dt)) }
+}
+
+/** The sign-in page, `time` seconds after opening: the sun sets while the notes are laid out. */
+export const readingBack = (time: number): Motion => ({
+  ...REPORT, day: mix(2.4, 4, smooth(0, 7, time)), shot: mix(3.55, 4, smooth(0, 4, time)), fan: smooth(0.8, 4, time),
+})
+
+/** A slow walk around the room, there and back. */
+const stroll = (time: number) => 0.18 - 0.18 * Math.cos(time * 0.16)
+export const arrival = (time: number): Motion => ({ ...SEATED, sit: 0, shot: stroll(time), day: 0.4 })
+export const nightVisit = (time: number): Motion => ({ ...SEATED, sit: 0, shot: stroll(time), day: mix(3.2, 4, smooth(0, 5, time)) })
+
 /** Breaks text into lines no wider than `width`, splitting words only when one doesn't fit alone. */
 export function wrap(text: string, width: number, measure: (text: string) => number): string[] {
   const lines: string[] = []

@@ -267,13 +267,13 @@ export function startRoom({ container, fonts, layout, posting, motion, notes, on
     const nib = main.write(sheets[current], now.write)
     main.mesh.position.set(mix(turn * 0.1, 0, fan), 0.804 + lift * 0.2, mix(mix(-0.3, 0, turn), 0.12, fan))
     main.mesh.rotation.set(lift * 0.5, Math.PI * (1 - turn) + 0.03 * (1 - fan), lift * 0.25)
-    const rest = sheets.filter((_, i) => i !== current)
     others.forEach(({ x, mesh, write }, i) => {
       const away = Math.abs(x)
+      const extra = sheets[current + x] // The pages before the current one lie to its left.
       const slide = smooth(away * 0.13, 0.55 + away * 0.2, fan)
-      mesh.visible = slide > 0 && rest[i] !== undefined
+      mesh.visible = slide > 0 && extra !== undefined
       if (!mesh.visible) return
-      write(rest[i], 1)
+      write(extra, 1)
       mesh.position.set(x * 0.5 * slide, 0.806 + i * 0.001 + Math.sin(slide * Math.PI) * 0.16, mix(-1.1, 0.12 + away * 0.035, slide))
       mesh.rotation.y = mix(1.4 * x, -x * 0.07, slide)
     })

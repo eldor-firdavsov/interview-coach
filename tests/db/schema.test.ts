@@ -78,26 +78,10 @@ describe('row-level security', () => {
 })
 
 describe('limits', () => {
-  test('a guest gets two sessions', async () => {
-    const guest = await addUser(db, { isGuest: true })
-    await reserve(guest); await reserve(guest)
-    await expect(reserve(guest)).rejects.toThrow('limit_guest')
-  })
-
-  test('guests share six sessions per address per day; members are exempt', async () => {
-    for (let i = 0; i < 6; i++) await reserve(await addUser(db, { isGuest: true }))
-    await expect(reserve(await addUser(db, { isGuest: true }))).rejects.toThrow('limit_ip')
-    await expect(reserve(member)).resolves.toBeTruthy()
-  })
-
-  test('a member gets ten a day', async () => {
-    await seedUsage(10, member.id)
-    await expect(reserve(member)).rejects.toThrow('limit_user')
-  })
-
-  test("yesterday's sessions don't count for a member", async () => {
-    await seedUsage(10, member.id, `now() - interval '1 day'`)
-    await expect(reserve(member)).resolves.toBeTruthy()
+  test.each([true, false])('nobody has a limit of their own (guest: %s)', async isGuest => {
+    const person = await addUser(db, { isGuest })
+    for (let i = 0; i < 12; i++) await reserve(person)
+    await expect(reserve(person)).resolves.toBeTruthy()
   })
 
   test('everyone shares fifty a day', async () => {

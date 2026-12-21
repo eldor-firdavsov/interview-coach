@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { QuietRoom } from '@/components/room/scenes'
 import { getI18n } from '@/lib/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,8 +17,9 @@ const withEmail = (text: string) => text.split('{email}').flatMap((part, i) => i
 export default async function PrivacyPage() {
   const { t } = await getI18n()
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 pt-8 pb-20 leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-      <h1 className="text-3xl">{t.meta.privacy}</h1>
+    <QuietRoom>
+    <div className="max-w-2xl text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
+      <h1 className="text-4xl md:text-6xl">{t.meta.privacy}</h1>
       <p className="text-muted-foreground">{t.privacy.updated}</p>
       <p>{t.privacy.intro}</p>
       {t.privacy.sections.map(({ heading, paragraphs = [], items }) => (
@@ -28,5 +30,6 @@ export default async function PrivacyPage() {
         </section>
       ))}
     </div>
+    </QuietRoom>
   )
 }

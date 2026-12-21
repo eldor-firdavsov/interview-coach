@@ -6,21 +6,28 @@ test('the form works again after practice was busy', async ({ page }) => {
   await page.goto('/interview/new')
   await page.getByRole('button', { name: 'Data analyst' }).click()
   await page.getByRole('button', { name: 'Start interview' }).click()
-  await expect(page).toHaveURL(/\/example\?busy=1/)
-  await page.getByRole('link', { name: 'Practice', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Start interview' })).toBeVisible()
-  await page.getByRole('button', { name: 'Data analyst' }).click()
-  await page.getByRole('button', { name: 'Start interview' }).click()
+  const notice = page.getByRole('dialog', { name: 'The interviewer is busy' })
+  await expect(notice.getByRole('link', { name: 'See an example report' })).toBeVisible()
+  await notice.getByRole('button', { name: 'Try again' }).click() // The text is still there, so this is enough.
   await expect(page.getByText('Question 1 of 5')).toBeVisible()
 })
 
-test('a third guest interview asks the visitor to sign in', async ({ page }) => {
+test('a guest can keep starting interviews', async ({ page }) => {
+  for (let i = 0; i < 4; i++) await start(page)
+})
+
+test('losing the internet is announced, and so is getting it back', async ({ page, context }) => {
   await start(page)
-  await start(page)
-  await page.goto('/interview/new')
-  await page.getByRole('button', { name: 'Product manager' }).click()
-  await page.getByRole('button', { name: 'Start interview' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in to keep practicing' })).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByText('No internet. Your text stays here.')).toBeVisible()
+  await page.getByLabel('Your answer').fill('Written on a train.')
+  await page.getByRole('button', { name: 'Submit answer' }).click()
+  const notice = page.getByRole('dialog', { name: "Your answer wasn't sent" })
+  await expect(notice).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByText("You're back online.")).toBeVisible()
+  await notice.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
 })
 
 test('a visitor who lost their session is told, and keeps their answer', async ({ page, context }) => {
@@ -28,7 +35,9 @@ test('a visitor who lost their session is told, and keeps their answer', async (
   await page.getByLabel('Your answer').fill('Do not lose this.')
   await context.clearCookies()
   await page.getByRole('button', { name: 'Submit answer' }).click()
-  await expect(page.getByText('no longer signed in to this interview')).toBeVisible()
+  const notice = page.getByRole('dialog', { name: "You're no longer signed in" })
+  await expect(notice.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await notice.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByLabel('Your answer')).toHaveValue('Do not lose this.')
 })
 

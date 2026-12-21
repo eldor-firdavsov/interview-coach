@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { LinkButton } from '@/components/link-button'
+import { Notice } from '@/components/notice'
 import { MarkedAnswer } from '@/components/marked-answer'
 import { InterviewRoom } from '@/components/room/interview-room'
 import type { Phase } from '@/components/room/motion'
@@ -20,6 +20,8 @@ type Props = {
   posting: { title: string; company: string | null }
 }
 
+type Problem = 'scoreBusy' | 'signedOut' | 'answerOffline' | 'answerFailed'
+
 export function InterviewRunner({ id, questions, startAt, posting }: Props) {
   const { locale, t } = useI18n()
   const [position, setPosition] = useState(startAt)
@@ -29,16 +31,23 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
   const [saved, setSaved] = useState(question.answer !== null)
   const [result, setResult] = useState<{ score: number; tip: string }>()
   const [sending, setSending] = useState(false)
-  const [problem, setProblem] = useState<'scoring_failed' | 'signed_out' | 'offline' | 'failed' | undefined>(question.answer ? 'scoring_failed' : undefined)
+  const [problem, setProblem] = useState<Problem | undefined>(question.answer ? 'scoreBusy' : undefined)
+  const [noticeOpen, setNoticeOpen] = useState(false)
   useDraft(`answer-${question.id}`, saved ? '' : draft, setDraft)
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => { if (position !== startAt) heading.current?.focus() }, [position, startAt])
 
+  const fail = (reason: Problem) => {
+    setProblem(reason)
+    setNoticeOpen(true)
+  }
+
   async function submit(event?: FormEvent) {
     event?.preventDefault()
     setSending(true)
     setProblem(undefined)
+    setNoticeOpen(false)
     try {
       const res = await fetch(`/api/interviews/${id}/answers`, {
         method: 'POST',
@@ -52,14 +61,14 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
         setResult(body)
       } else if (body.error === 'scoring_failed') {
         setSaved(true)
-        setProblem('scoring_failed')
+        fail('scoreBusy')
       } else if (body.error === 'out_of_order') {
         return location.reload() // This interview moved on in another tab.
       } else {
-        setProblem(res.status === 401 || res.status === 404 ? 'signed_out' : 'failed')
+        fail(res.status === 401 || res.status === 404 ? 'signedOut' : 'answerFailed')
       }
     } catch {
-      setProblem('offline')
+      fail('answerOffline')
     }
     setSending(false)
   }
@@ -111,15 +120,16 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
         </form>
       )}
 
+      {problem && noticeOpen && (
+        <Notice notice={t.notice[problem]} onClose={() => setNoticeOpen(false)}>
+          {problem === 'signedOut'
+            ? <LinkButton href={`/sign-in?next=/interview/${id}`} className="min-h-12 px-6">{t.notice.signIn}</LinkButton>
+            : <Button className="h-12 px-6 text-base" onClick={() => void submit()}>{t.interview.retry}</Button>}
+        </Notice>
+      )}
+
       <div aria-live="polite" className="mt-4">
-        {problem === 'scoring_failed' && <p>{t.interview.scoringBusy}</p>}
-        {problem === 'offline' && <p className="text-destructive">{t.interview.offline}</p>}
-        {problem === 'failed' && <p className="text-destructive">{t.interview.failed}</p>}
-        {problem === 'signed_out' && (
-          <p className="text-destructive">
-            {t.interview.signedOut} <Link href={`/sign-in?next=/interview/${id}`} className="font-semibold underline">{t.interview.signedOutLink}</Link>{t.interview.signedOutAfter}
-          </p>
-        )}
+        {problem === 'scoreBusy' && !noticeOpen && <p>{t.notice.scoreBusy.title}. {t.notice.scoreBusy.text}</p>}
         {result && <MarkedAnswer text={draft} score={result.score} tip={result.tip} />}
       </div>
 

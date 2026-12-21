@@ -42,10 +42,8 @@ describe('startInterview', () => {
     expect(sent.create_interview).toMatchObject({ p_usage_id: 'usage-1', p_job_title: 'Dev', p_questions: questions })
   })
 
-  test.each([
-    ['limit_guest', 'limit_guest'], ['limit_ip', 'limit_ip'], ['limit_user', 'limit_user'], ['limit_global', 'busy'],
-  ])('%s stops before the AI is called', async (raised, error) => {
-    expect(await startInterview(fakeDb(raised), input)).toEqual({ ok: false, error })
+  test('the shared daily limit stops before the AI is called', async () => {
+    expect(await startInterview(fakeDb('limit_global'), input)).toEqual({ ok: false, error: 'busy' })
     expect(log).toEqual(['reserve_session'])
   })
 
@@ -109,10 +107,6 @@ describe('POST /api/interviews', () => {
     const ok = await post(input)
     expect(ok.status).toBe(201)
     expect(await ok.json()).toEqual({ id: 'interview-1' })
-    mocks.db = fakeDb('limit_guest')
-    const limited = await post(input)
-    expect(limited.status).toBe(429)
-    expect(await limited.json()).toEqual({ error: 'limit_guest' })
     mocks.db = fakeDb('limit_global')
     expect((await post(input)).status).toBe(503)
   })

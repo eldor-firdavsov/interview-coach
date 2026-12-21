@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { prepareSignIn } from '@/lib/auth/actions'
+import { Notice } from '@/components/notice'
 import { useTurnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -10,24 +11,23 @@ import { useI18n } from '@/lib/i18n/client'
 
 const emailEnabled = process.env.NEXT_PUBLIC_EMAIL_SIGNIN === '1'
 
-export function SignInForm({ next }: { next: string }) {
-  const t = useI18n().t.signIn
+export function SignInForm({ next, unfinished }: { next: string; /** The last attempt didn't work out. */ unfinished: boolean }) {
+  const { signIn: t, notice } = useI18n().t
   const turnstile = useTurnstile()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [message, setMessage] = useState<'signInError' | 'signInFailed' | 'emailSent' | undefined>(unfinished ? 'signInError' : undefined)
 
   async function attempt(work: () => Promise<{ error: unknown }>) {
     setBusy(true)
-    setFailed(false)
+    setMessage(undefined)
     try {
       const { error } = await work()
       if (error) throw error
       return true
     } catch (error) {
       console.error(error)
-      setFailed(true)
+      setMessage('signInFailed')
       setBusy(false)
       return false
     }
@@ -59,14 +59,11 @@ export function SignInForm({ next }: { next: string }) {
       return auth.signInWithOtp({ email, options: { emailRedirectTo, captchaToken: turnstile.takeToken() } })
     })
     if (ok) {
-      setSent(true)
+      setMessage('emailSent')
       setBusy(false)
     }
   }
 
-  if (sent) {
-    return <p role="status" className="border-l-4 border-marker bg-card p-4 text-lg">{t.sent}</p>
-  }
   return (
     <div className="space-y-6">
       <Button className="h-12 w-full text-base" disabled={busy} onClick={google}>{t.google}</Button>
@@ -83,7 +80,7 @@ export function SignInForm({ next }: { next: string }) {
           </Button>
         </form>
       )}
-      {failed && <p role="alert" className="text-destructive">{t.failed}</p>}
+      {message && <Notice notice={notice[message]} onClose={() => setMessage(undefined)} />}
     </div>
   )
 }

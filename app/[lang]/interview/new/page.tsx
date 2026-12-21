@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { StartForm } from '@/components/start-form'
+import { StartRoom } from '@/components/room/scenes'
 import { getI18n } from '@/lib/i18n/server'
 import { SAMPLES } from '@/lib/samples'
 
@@ -10,12 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewInterviewPage() {
   const { locale, t } = await getI18n()
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 pt-8 pb-20">
-      <h1 className="text-3xl sm:text-5xl">{t.form.heading}</h1>
-      <p className="mt-3 mb-8 max-w-prose text-lg text-muted-foreground">
-        {t.form.intro}
-      </p>
-      <StartForm samples={SAMPLES[locale]} />
-    </div>
+    <StartRoom samples={SAMPLES[locale]}>
+      <h1 className="text-4xl leading-none xl:text-5xl">{t.form.heading}</h1>
+      <p className="mt-4 mb-7 max-w-prose text-lg text-muted-foreground">{t.form.intro}</p>
+    </StartRoom>
   )
 }

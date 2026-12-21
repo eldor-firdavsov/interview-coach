@@ -9,7 +9,7 @@ export function SignOutButton() {
   const { t } = useI18n()
   const router = useRouter()
   return (
-    <Button variant="outline" className="h-11 px-5 text-base" onClick={async () => {
+    <Button variant="outline" className="h-12 px-6 text-base text-foreground" onClick={async () => {
       await createBrowserSupabase().auth.signOut({ scope: 'local' })
       router.push('/')
       router.refresh()

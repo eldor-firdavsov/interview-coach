@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { PGlite, type Transaction } from '@electric-sql/pglite'
 
-const migration = readFileSync(new URL('../../supabase/migrations/0001_init.sql', import.meta.url), 'utf8')
+const folder = new URL('../../supabase/migrations/', import.meta.url)
+const migrations = readdirSync(folder).sort().map(name => readFileSync(new URL(name, folder), 'utf8'))
 
 // The parts of a Supabase project the migration relies on.
 const supabaseStubs = `
@@ -19,12 +20,12 @@ const supabaseStubs = `
 
 let template: Promise<PGlite> | undefined
 
-/** A fresh database with the migration applied. Copies one prepared database, which is much faster. */
+/** A fresh database with every migration applied. Copies one prepared database, which is much faster. */
 export async function createDb(): Promise<PGlite> {
   template ??= (async () => {
     const db = await PGlite.create()
     await db.exec(supabaseStubs)
-    await db.exec(migration)
+    for (const migration of migrations) await db.exec(migration)
     return db
   })()
   return (await (await template).clone()) as PGlite

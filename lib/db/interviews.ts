@@ -6,9 +6,7 @@ import type { RoleLevel } from '@/lib/ai/schemas'
 import type { Locale } from '@/lib/i18n/config'
 import { currentPosition, interviewTitle, toInterview, type Interview, type InterviewSummary } from './types'
 
-const LIMITS = ['limit_guest', 'limit_ip', 'limit_user'] as const
-export type StartError = (typeof LIMITS)[number] | 'busy'
-export type StartResult = { ok: true; id: string } | { ok: false; error: StartError }
+export type StartResult = { ok: true; id: string } | { ok: false; error: 'busy' }
 
 /** Reserves a slot, writes the questions, then saves both as a new interview. */
 export async function startInterview(
@@ -17,8 +15,6 @@ export async function startInterview(
 ): Promise<StartResult> {
   const reservation = await db.rpc('reserve_session', { p_ip_hash: ipHash })
   if (reservation.error) {
-    const limit = LIMITS.find(l => l === reservation.error.message)
-    if (limit) return { ok: false, error: limit }
     if (reservation.error.message === 'limit_global') return { ok: false, error: 'busy' }
     throw reservation.error
   }

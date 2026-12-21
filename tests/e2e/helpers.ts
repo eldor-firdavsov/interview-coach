@@ -20,7 +20,7 @@ export async function start(page: Page, sample = 'Frontend engineer') {
   await expect(page.getByText('Question 1 of 5')).toBeVisible()
 }
 
-export async function answerAll(page: Page) {
+export async function answerAll(page: Page, expectReport = true) {
   for (let n = 1; n <= 5; n++) {
     await expect(page.getByText(`Question ${n} of 5`)).toBeVisible()
     await page.getByLabel('Your answer').fill(`This is my answer to question ${n}.`)
@@ -29,7 +29,7 @@ export async function answerAll(page: Page) {
     if (n < 5) await page.getByRole('button', { name: 'Next question' }).click()
   }
   await page.getByRole('link', { name: 'See your report' }).click()
-  await expect(page.getByRole('heading', { name: 'Practice next' })).toBeVisible()
+  if (expectReport) await expect(page.getByRole('heading', { name: 'Practice next' })).toBeVisible()
 }
 
 const INBOX = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324'

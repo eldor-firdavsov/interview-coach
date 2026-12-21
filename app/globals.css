@@ -133,3 +133,7 @@ body:has(.story:not([style*="display: none"])) {
   html:has(.story:not([style*="display: none"])) { scroll-behavior: auto; }
   .story-step { min-height: 100svh; }
 }
+
+/* White paper, as on the interviewer's table. It stays white in the dark. */
+.sheet { background: #fffdf8; color: #0b1f1d; border-radius: 3px; }
+.sheet :focus-visible { outline-color: #14625c; }

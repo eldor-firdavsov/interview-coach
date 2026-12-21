@@ -24,5 +24,5 @@ export async function POST(request: Request) {
 
   const result = await startInterview(db, { ...body.data, ipHash: hashIp(request.headers) })
   if (result.ok) return Response.json({ id: result.id }, { status: 201 })
-  return Response.json({ error: result.error }, { status: result.error === 'busy' ? 503 : 429 })
+  return Response.json({ error: result.error }, { status: 503 })
 }

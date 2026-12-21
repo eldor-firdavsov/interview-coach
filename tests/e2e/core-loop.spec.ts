@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { test } from './helpers'
+import { answerAll, start, test } from './helpers'
 
 test('a guest goes from job description to saved report', async ({ page }) => {
   await page.goto('/')
@@ -45,10 +45,14 @@ test("one guest can't open another guest's interview", async ({ page, browser })
   await expect(stranger.getByRole('heading', { name: "This page isn't here" })).toBeVisible()
 })
 
-test('the example page explains itself when practice is busy', async ({ page }) => {
-  await page.goto('/example')
-  await expect(page.getByText('Practice is busy right now')).toHaveCount(0)
-  await page.goto('/example?busy=1')
-  await expect(page.getByText("Practice is busy right now, so here's what a full report looks like.")).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'What worked' })).toBeVisible()
+test('a report that fails says so in a window, and works on the second try', async ({ page }) => {
+  await page.route('**/report', route => route.request().method() === 'POST'
+    ? route.fulfill({ contentType: 'application/x-ndjson', body: '{"type":"error"}\n' }) : route.continue(), { times: 1 })
+  await start(page)
+  await answerAll(page, false)
+  const notice = page.getByRole('dialog', { name: "Your report isn't ready yet" })
+  await expect(notice).toBeVisible()
+  await notice.getByRole('button', { name: 'Try again' }).click()
+  await expect(notice).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Practice next' })).toBeVisible()
 })

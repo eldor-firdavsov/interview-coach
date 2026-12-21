@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advance, type Motion, REPORT, SEATED, storyAt, targetFor, wrap } from '@/components/room/motion'
+import { advance, type Motion, nightVisit, readingBack, REPORT, SEATED, storyAt, takeSeat, targetFor, wrap } from '@/components/room/motion'
 
 const run = (from: Motion, target: ReturnType<typeof targetFor>, seconds: number) => {
   let now = from
@@ -72,4 +72,28 @@ describe('writing a tip on the paper', () => {
   it('breaks between words', () => expect(wrap('Add a number that shows it', 10, measure)).toEqual(['Add a', 'number', 'that shows', 'it']))
   it('breaks a word that is wider than the paper', () => expect(wrap('aaaaaaaaaaaa b', 5, measure)).toEqual(['aaaaa', 'aaaaa', 'aa b']))
   it('writes nothing for an empty tip', () => expect(wrap('  ', 5, measure)).toEqual([]))
+})
+
+describe('the other pages', () => {
+  const form = { ready: false, level: 'mid' as const, busy: false }
+  const wait = (from: Motion, state: Parameters<typeof takeSeat>[1], seconds: number) => {
+    let now = from
+    for (let i = 0; i < seconds * 60; i++) now = takeSeat(now, state, 1 / 60)
+    return now
+  }
+  it('a posting gets the visitor a seat, and starting makes the interviewer write', () => {
+    const standing = wait({ ...SEATED, shot: 0, sit: 0 }, form, 3)
+    expect(standing).toMatchObject({ shot: 0, write: 0 })
+    const sitting = wait(standing, { ...form, ready: true }, 6)
+    expect(sitting.shot).toBeCloseTo(1, 1)
+    expect(sitting.sit).toBeCloseTo(1, 1)
+    const waiting = wait(sitting, { ...form, ready: true, busy: true }, 4)
+    expect(waiting.shot).toBeCloseTo(2, 1)
+    expect(waiting.write).toBeGreaterThan(0.3)
+  })
+  it('signing in ends with every saved page on the table', () => expect(readingBack(20)).toEqual(REPORT))
+  it('a missing page stays outside the conversation', () => {
+    for (let s = 0; s < 60; s++) expect(nightVisit(s)).toMatchObject({ write: 0, turn: 0, fan: 0 })
+    expect(Math.max(...Array.from({ length: 60 }, (_, s) => nightVisit(s).shot))).toBeLessThan(0.4)
+  })
 })

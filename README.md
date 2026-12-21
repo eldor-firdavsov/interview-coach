@@ -42,18 +42,14 @@ A guest is a real Supabase user without an email. Signing in for the first time 
 
 Browsers can reach the database directly, so limits enforced only in the app could be skipped. Reserving an interview and creating it are Postgres functions: they take the caller from the verified token, hold the limits as constants, and run one at a time. The tables grant no direct insert on interviews or questions.
 
-| Who | Limit |
-|---|---|
-| Guest | 2 interviews, and 6 a day per IP address (stored as a keyed hash) |
-| Signed in | 10 a day |
-| Everyone together | 50 a day |
+Nobody has a limit of their own. Everyone together can start 50 interviews a day, so a script can't fill the database. In practice the free AI plans run out sooner.
 
 ## Tradeoffs
 
 - **Uzbek depends on the provider.** Small free models write weaker Uzbek than English or Russian. The interviewer's lines between questions are hand-written, and the prompts carry examples in each language.
 - **Free tiers everywhere.** Function time is capped, so each AI attempt has a tight timeout. The keep-alive workflow stops the database from pausing. GitHub disables scheduled workflows after 60 days without repository activity.
 - **Scores can be faked, but only your own.** Scores are written with the user's own permissions, so someone could edit an unscored answer through the API. It affects nobody else, and preventing it would mean using the all-powerful secret key in more places.
-- **The per-IP limit is a speed bump.** A guest who calls the database directly can invent an IP hash. The per-guest and overall limits still apply, and the bot check guards guest creation.
+- **One visitor can use up the day.** Without personal limits, a single person can spend everyone's free AI allowance. The bot check makes that harder for scripts.
 
 ## Run it locally
 
@@ -62,7 +58,7 @@ You need Node 24 or later and a free Supabase project.
 1. `npm install`
 2. `cp .env.example .env.local`, then fill it in. Set `AI_MOCK=1` to work without AI keys.
 3. In Supabase Auth, turn on **anonymous sign-ins** and **manual linking**, leave **Confirm email** on, and add `http://localhost:3000/auth/callback` as a redirect URL.
-4. Run `supabase/migrations/0001_init.sql` in the SQL editor.
+4. Run the files in `supabase/migrations` in the SQL editor, in order.
 5. `npm run dev`
 
 To run without a Supabase account, use a local one instead of steps 3 and 4: `npx supabase@3.7.0 start`, then copy the URL and keys it prints into `.env.local`. It needs Docker. On Apple silicon, `SUPABASE_EXPERIMENTAL_STACK_ENABLED=1` in front of the command works without it. Set `NEXT_PUBLIC_EMAIL_SIGNIN=1` to sign in by email; messages arrive at `http://127.0.0.1:54324`.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Gabarito, Onest, Rubik, Sora } from 'next/font/google'
 import Link from 'next/link'
+import { ConnectionNote } from '@/components/connection-note'
 import { SiteHeader } from '@/components/site-header'
 import { I18nProvider } from '@/lib/i18n/client'
 import { LOCALES } from '@/lib/i18n/config'
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
           <footer className="relative px-5 py-6 text-sm text-muted-foreground md:px-14">
             <Link href="/privacy" className="inline-block py-2 underline-offset-4 hover:underline">{t.nav.privacy}</Link>
           </footer>
+          <ConnectionNote />
         </I18nProvider>
       </body>
     </html>
