@@ -2,6 +2,7 @@
 
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useRef, useState } from 'react'
+import { useI18n } from '@/lib/i18n/client'
 
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
@@ -10,6 +11,7 @@ const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
  * `takeToken` once per sign-in attempt. Does nothing when no site key is set.
  */
 export function useTurnstile() {
+  const { locale } = useI18n()
   const ref = useRef<TurnstileInstance>(null)
   const [token, setToken] = useState<string>()
   const [failed, setFailed] = useState(false)
@@ -29,7 +31,7 @@ export function useTurnstile() {
       <Turnstile
         ref={ref}
         siteKey={siteKey}
-        options={{ appearance: 'interaction-only' }}
+        options={{ appearance: 'interaction-only', language: locale === 'uz' ? 'auto' : locale }}
         onSuccess={t => { setFailed(false); setToken(t) }}
         onExpire={() => { setToken(undefined); ref.current?.reset() }}
         onError={() => setFailed(true)}

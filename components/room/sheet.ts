@@ -1,13 +1,18 @@
 import type { InterviewQuestion } from '@/lib/db/types'
+import type { ClientDictionary } from '@/lib/i18n/client'
+import { fill } from '@/lib/i18n/text'
 import { clamp, wrap } from './motion'
 
+type Words = ClientDictionary['interview']
+
 /** One page of the interviewer's notes. Without a score, it is still being written. */
-export type Sheet = { heading: string; score: number | null; tip: string; note?: string }
-export const pageTitle = (position: number, total: number) => `Question ${position} of ${total}`
+export type Sheet = { heading: string; outOf: string; score: number | null; tip: string; note?: string }
+export const blankSheet = (t: Words, position: number, total: number) =>
+  ({ heading: fill(t.question, { n: position, total }), outOf: t.outOf })
 
 /** The finished notes for a whole interview. */
-export const sheetsFor = (questions: InterviewQuestion[]): Sheet[] => questions.map(q => ({
-  heading: pageTitle(q.position, questions.length), score: q.answer?.score ?? 0, tip: q.answer?.tip ?? '',
+export const sheetsFor = (t: Words, questions: InterviewQuestion[]): Sheet[] => questions.map(q => ({
+  ...blankSheet(t, q.position, questions.length), score: q.answer?.score ?? 0, tip: q.answer?.tip ?? '',
 }))
 
 export type Fonts = { display: string; text: string }
@@ -46,7 +51,7 @@ function layout(g: CanvasRenderingContext2D, sheet: Sheet, fonts: Fonts): Line[]
     c.fillText(String(sheet.score), 70, 600)
     const end = 70 + c.measureText(String(sheet.score)).width
     c.font = `600 60px ${fonts.text}`
-    c.fillText('out of 10', end + 30, 590)
+    c.fillText(sheet.outOf, end + 30, 590)
     c.fillRect(LEFT, 650, WIDTH, 6)
   } }
 

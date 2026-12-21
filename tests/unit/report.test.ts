@@ -15,7 +15,7 @@ vi.mock('next/server', () => ({ after: () => {} }))
 import { reduceReport, START } from '@/lib/report-state'
 import { runReport } from '@/lib/db/interviews'
 import { ReportSchema } from '@/lib/ai/schemas'
-import { EXAMPLE } from '@/lib/example-report'
+import { EXAMPLES } from '@/lib/example-report'
 import { POST } from '@/app/api/interviews/[id]/report/route'
 
 const done = interview([7, 4, 6, 5, 8])
@@ -82,8 +82,8 @@ test('a reset clears what was shown', () => {
   expect(reduceReport(partial, { type: 'error' }).status).toBe('error')
 })
 
-test('the example is a complete, valid report', () => {
-  expect(ReportSchema.safeParse(EXAMPLE.report).success).toBe(true)
-  expect(EXAMPLE.questions.map(q => q.position)).toEqual([1, 2, 3, 4, 5])
-  for (const q of EXAMPLE.questions) expect(q.answer?.score).toBeGreaterThan(0)
+test.each(Object.values(EXAMPLES))('the $jobTitle example is a complete, valid report', example => {
+  expect(ReportSchema.safeParse(example.report).success).toBe(true)
+  expect(example.questions.map(q => q.position)).toEqual([1, 2, 3, 4, 5])
+  for (const q of example.questions) expect(q.answer?.score).toBeGreaterThan(0)
 })

@@ -25,7 +25,7 @@ test('an invalid score from one provider falls through to the next', async () =>
 
 test('four questions from one provider falls through to the next', async () => {
   const set = (n: number) => ({ jobTitle: 'Dev', company: null, questions: Array(n).fill({ type: 'technical', text: 'How?' }) })
-  const result = await generateQuestions(job, [answering('gemini', set(4)), answering('groq', set(5))])
+  const result = await generateQuestions({ ...job, language: 'en' }, [answering('gemini', set(4)), answering('groq', set(5))])
   expect(result.provider).toBe('groq')
   expect(result.value.questions).toHaveLength(5)
 })

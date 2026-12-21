@@ -2,6 +2,7 @@
 
 import { type ReactNode, useMemo, useRef } from 'react'
 import type { InterviewQuestion } from '@/lib/db/types'
+import { useI18n } from '@/lib/i18n/client'
 import night from './pictures/night.webp'
 import { clamp, REPORT } from './motion'
 import { Room } from './room'
@@ -11,7 +12,8 @@ type Props = { questions: InterviewQuestion[]; posting: { title: string; company
 
 /** The top of a report: every page of notes laid out on the table at night. */
 export function ReportRoom({ questions, posting, children }: Props) {
-  const sheets = useMemo(() => sheetsFor(questions), [questions])
+  const { t } = useI18n()
+  const sheets = useMemo(() => sheetsFor(t.interview, questions), [t, questions])
   const spread = useRef(0)
   return (
     <div className="relative bg-room text-white">

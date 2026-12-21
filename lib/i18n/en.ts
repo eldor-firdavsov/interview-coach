@@ -1,0 +1,152 @@
+import type { QuestionType, RoleLevel } from '@/lib/ai/schemas'
+import type { Counted } from './text'
+
+type Section = { heading: string; paragraphs?: string[]; items?: string[] }
+
+export type Dictionary = {
+  meta: Record<'title' | 'description' | 'newInterview' | 'interview' | 'report' | 'example' | 'dashboard' | 'signIn' | 'privacy' | 'privacyDescription' | 'picture', string>
+  nav: Record<'skip' | 'main' | 'practice' | 'interviews' | 'language' | 'privacy', string>
+  home: {
+    steps: { title: string; text: string }[]
+    example: string; formTitle: string; formText: string; note: string
+  }
+  form: Record<
+    'heading' | 'intro' | 'job' | 'placeholder' | 'samples' | 'level' | 'start' | 'starting' | 'startingLong' | 'botCheck'
+    | 'guestLimit' | 'guestLimitLink' | 'guestLimitAfter' | 'dailyLimit' | 'offline' | 'failed', string> & {
+    characters: Counted; missing: Counted; tooLong: Counted; levels: Record<RoleLevel, string>
+  }
+  interview: Record<
+    'question' | 'outOf' | 'answer' | 'help' | 'submit' | 'reading' | 'retry' | 'next' | 'toReport' | 'scoringBusy'
+    | 'offline' | 'failed' | 'signedOut' | 'signedOutLink' | 'signedOutAfter' | 'anyJob', string> & {
+    types: Record<QuestionType, string>
+    /** What the interviewer says before each question. */
+    says: string[]
+  }
+  report: Record<
+    'title' | 'anyTitle' | 'example' | 'busy' | 'writing' | 'ready' | 'reading' | 'failed' | 'seeExample' | 'worked' | 'heldBack'
+    | 'stronger' | 'practice' | 'answers' | 'question' | 'guest' | 'guestLink' | 'another' | 'all' | 'try', string>
+  dashboard: Record<'title' | 'new' | 'signOut' | 'empty' | 'trend' | 'trendSoon' | 'all' | 'continue' | 'untitled' | 'chart', string>
+  signIn: Record<
+    'title' | 'text' | 'guest' | 'error' | 'google' | 'email' | 'send' | 'sent' | 'failed'
+    | 'lostTitle' | 'lostText' | 'lostLink' | 'moveTitle' | 'moveText' | 'move', string>
+  problem: Record<'errorTitle' | 'errorText' | 'retry' | 'missingTitle' | 'missingText' | 'toInterviews' | 'startNew', string>
+  privacy: { updated: string; intro: string; sections: Section[] }
+}
+
+export const en: Dictionary = {
+  meta: {
+    title: 'Markup: interview practice for one specific job',
+    description: 'Paste a job description, answer five questions written for it, and get honest feedback on every answer.',
+    newInterview: 'New interview', interview: 'Interview', report: 'Report', example: 'Example report',
+    dashboard: 'Your interviews', signIn: 'Sign in', privacy: 'Privacy',
+    privacyDescription: 'What Markup stores, who processes it, and how to have it deleted.',
+    picture: 'A sunlit interview room with a table, two red chairs and a city outside.',
+  },
+  nav: { skip: 'Skip to content', main: 'Main', practice: 'Practice', interviews: 'Your interviews', language: 'Language', privacy: 'Privacy' },
+  home: {
+    steps: [
+      { title: 'Sit down before it counts', text: 'Practice the interview for one specific job. Paste the posting and take a seat. No sign-up needed.' },
+      { title: 'They ask about the job you pasted', text: 'Five questions, written from its duties and skills. You answer in your own words.' },
+      { title: 'While you answer, they take notes', text: 'Every answer gets a score out of 10, based on what you actually said.' },
+      { title: 'Then they turn the page around', text: 'You see the score, and the one change that would improve it most.' },
+    ],
+    example: 'See an example report',
+    formTitle: 'Leave with all five',
+    formText: 'Your report puts the notes together and says what to practice next.',
+    note: 'You measured before changing anything, and you named the tool you would use.',
+  },
+  form: {
+    heading: 'What job are you interviewing for?',
+    intro: "You'll get five questions written for this posting. Answer them one at a time, with a score and a tip after each.",
+    job: 'Job description',
+    placeholder: 'Paste the whole posting, including duties and requirements.',
+    samples: 'Or use a sample job description:',
+    level: 'Role level',
+    levels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+    characters: { one: '{n} character', other: '{n} characters' },
+    missing: { one: '{n} more character needed', other: '{n} more characters needed' },
+    tooLong: { one: '{n} character too long', other: '{n} characters too long' },
+    start: 'Start interview', starting: 'Writing your questions…',
+    startingLong: 'Reading the job description and writing your questions…',
+    botCheck: "The bot check didn't load. Turn off any content blocker for this page and reload it.",
+    guestLimit: "You've used the free guest interviews.", guestLimitLink: 'Sign in to keep practicing',
+    guestLimitAfter: 'Your past interviews come with you.',
+    dailyLimit: "You've reached today's limit. Come back tomorrow for more practice.",
+    offline: "The interview couldn't start. Check your connection and try again. Your text is still here.",
+    failed: "Something went wrong on our side, so the interview didn't start. Try again. Your text is still here.",
+  },
+  interview: {
+    question: 'Question {n} of {total}', outOf: 'out of 10', anyJob: 'Your next job',
+    types: { behavioral: 'Behavioral', technical: 'Technical', role_fit: 'Role fit' },
+    says: [
+      "Hi, thanks for coming in. Have a seat. Let's start with you.",
+      "Okay, thank you. Let's stay with your experience for a moment.",
+      "Good, I've got that. Now let's picture a normal day in this job.",
+      "Thanks. Here's another situation.",
+      'All right, last question from me.',
+    ],
+    answer: 'Your answer', help: "Answer as you would out loud. You can't edit it after submitting.",
+    submit: 'Submit answer', reading: 'Reading your answer…', retry: 'Try again', next: 'Next question', toReport: 'See your report',
+    scoringBusy: 'Your answer is saved. Scoring is busy right now, so try again in a moment.',
+    offline: "Your answer didn't send. Check your connection and try again.",
+    failed: 'Something went wrong on our side. Your answer is still here, so try again.',
+    signedOut: 'This browser is no longer signed in to this interview. Copy your answer, then', signedOutLink: 'sign in',
+    signedOutAfter: " if it's saved to your account.",
+  },
+  report: {
+    title: 'Report for {job}', anyTitle: 'Your interview report', example: 'Example',
+    busy: "Practice is busy right now, so here's what a full report looks like.",
+    writing: 'Writing your report', ready: 'Your report is ready', reading: 'Reading your five answers…',
+    failed: "The report couldn't be finished. Your answers are saved.", seeExample: 'See an example report',
+    worked: 'What worked', heldBack: 'What held you back', stronger: 'A stronger answer to question {n}',
+    practice: 'Practice next', answers: 'Your answers, marked up', question: 'Question {n}',
+    guest: 'This report is only on this device for now.', guestLink: 'Sign in to save this and track your progress',
+    another: 'Start another interview', all: 'See all your interviews', try: 'Try it yourself',
+  },
+  dashboard: {
+    title: 'Your interviews', new: 'New interview', signOut: 'Sign out',
+    empty: 'Nothing here yet. Paste a job description to start your first interview.',
+    trend: 'Score over time', trendSoon: 'Finish two interviews to see your trend.', all: 'All interviews',
+    continue: 'Continue interview', untitled: 'Untitled role', chart: 'Overall scores, oldest first: {scores}',
+  },
+  signIn: {
+    title: 'Sign in to keep your interviews', text: 'See past reports and how your scores change.',
+    guest: 'The interviews you did as a guest come with you.',
+    error: "Sign-in didn't finish. Try again. If you used an email link, open it in the same browser you asked from.",
+    google: 'Continue with Google', email: 'Email', send: 'Email me a sign-in link',
+    sent: 'Check your email and open the link in this browser.',
+    failed: "Sign-in didn't start. Check your connection and try again.",
+    lostTitle: "Your guest interviews couldn't be moved",
+    lostText: 'Too much time passed after you signed in, so this browser can no longer prove they were yours. New interviews are saved to your account.',
+    lostLink: 'Go to your interviews',
+    moveTitle: "You're signed in, but one step is left",
+    moveText: "Your guest interviews are safe, but they couldn't be moved into your account yet.",
+    move: 'Move my interviews',
+  },
+  problem: {
+    errorTitle: "This page didn't load", errorText: 'Anything you already submitted is saved. Try loading the page again.', retry: 'Try again',
+    missingTitle: "This page isn't here",
+    missingText: "The link may be wrong, or the interview may belong to another account or browser. If it's yours, sign in to find it.",
+    toInterviews: 'Go to your interviews', startNew: 'Start a new one',
+  },
+  privacy: {
+    updated: 'Last updated December 21, 2026',
+    intro: 'Markup is a personal project for practicing job interviews. It has no ads or analytics, and your data is not sold.',
+    sections: [
+      { heading: 'What is stored', items: [
+        'The job descriptions you paste, your answers, and the questions, scores, tips and reports made from them.',
+        'If you sign in with Google: your name, email address and profile picture link. Markup never sees your Google password and asks for no other Google data.',
+        'If you practice as a guest: an anonymous account with no name or email.',
+        'A record of each interview you start, with a scrambled form of your IP address. It enforces the daily limits.',
+        'Cookies that keep you signed in, including as a guest, and one that remembers your language.',
+      ] },
+      { heading: 'Who processes it', items: [
+        'Supabase stores the data and handles sign-in. Vercel hosts the site. Both may keep technical logs, which can include IP addresses.',
+        'Job descriptions and answers go to an AI service to write questions, scores and reports: Groq, OpenRouter and the model providers behind it, or Google Gemini. Some free AI services may keep what they receive or use it to improve their models, so leave out anything confidential.',
+        'Your name and email from Google are not sent to the AI services.',
+      ] },
+      { heading: 'How long it is kept', paragraphs: ['Until you ask for it to be deleted.'] },
+      { heading: 'Deleting your data', paragraphs: ['Email {email} from the address you signed in with. If you practiced as a guest, include the link to your interview. Use the same address for questions.'] },
+    ],
+  },
+}

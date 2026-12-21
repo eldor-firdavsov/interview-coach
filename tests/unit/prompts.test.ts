@@ -3,11 +3,11 @@ import { delimit, questionsPrompt, reportPrompt, scorePrompt } from '@/lib/ai/pr
 import type { ScoredAnswer } from '@/lib/ai/coach'
 
 const answers: ScoredAnswer[] = [8, 7, 3, 6, 5].map((score, i) => ({
-  position: i + 1, type: 'technical', question: `Question ${i + 1}?`, answer: `Answer number ${i + 1}`, score, tip: `Tip ${i + 1}`,
+  position: i + 1, type: 'technical', question: `What about ${i + 1}?`, answer: `Answer number ${i + 1}`, score, tip: `Tip ${i + 1}`,
 }))
 const job = { jobDescription: 'Build maps', level: 'senior' as const }
 const prompts = {
-  questions: questionsPrompt(job),
+  questions: questionsPrompt({ ...job, language: 'en' }),
   score: scorePrompt({ ...job, question: 'How?', type: 'technical', answer: 'Carefully' }),
   report: reportPrompt({ ...job, answers }),
 }
@@ -40,4 +40,36 @@ test('the score prompt has a rubric that covers non-answers and requests for a s
 test('the report prompt includes every answer and names the weakest question', () => {
   for (const a of answers) expect(prompts.report.prompt).toContain(a.answer)
   expect(prompts.report.prompt).toMatch(/rewrite.*question 3/i)
+  // Small models forget rules given only at the top.
+  expect(prompts.report.prompt.split('\n').at(-1)).toMatch(/placeholder/i)
+})
+
+test.each([['en', 'English'], ['ru', 'Russian'], ['uz', 'Uzbek']] as const)('questions are asked in the chosen language: %s', (language, name) => {
+  expect(questionsPrompt({ ...job, language }).instructions).toContain(`in ${name}`)
+})
+
+test('scores and reports follow the language of the questions', () => {
+  const ask = (question: string) => scorePrompt({ ...job, question, type: 'technical', answer: 'Hm' }).prompt.split('\n').at(-1)
+  expect(ask('What would you do first?')).toContain('Write the tip in English')
+  expect(ask('Почему вы хотите работать в Larkfield Maps?')).toContain('Write the tip in Russian')
+  expect(ask('Nega Larkfield Mapsda ishlamoqchisiz?')).toContain('Write the tip in Uzbek')
+  expect(ask('Dispetcher xarita sekin deydi. Birinchi navbatda nimani tekshirasiz?')).toContain('Write the tip in Uzbek')
+  expect(ask('A/B test natijasini qanday baholaysiz?')).toContain('Write the tip in Uzbek') // "A" is not English here.
+  expect(ask('Why Larkfield?')).toContain('Write the tip in English')
+  expect(ask('Bu soʻrovni qanday topasiz?')).toContain('Write the tip in Uzbek')
+  expect(prompts.report.prompt.split('\n').at(-1)).toMatch(/in English/)
+})
+
+test('questions are short, spoken and about one thing, with examples in their language', () => {
+  const { instructions } = prompts.questions
+  expect(instructions).toMatch(/out loud/i)
+  expect(instructions).toMatch(/at most 20 words/i)
+  expect(questionsPrompt({ ...job, language: 'ru' }).instructions).toMatch(/Расскажите/)
+  expect(questionsPrompt({ ...job, language: 'uz' }).instructions).toMatch(/aytib bering/)
+})
+
+test('scoring is fair to short, honest answers', () => {
+  expect(prompts.score.instructions).toMatch(/between two scores, give the higher/i)
+  expect(prompts.score.instructions).toMatch(/never lower a score for/i)
+  expect(prompts.report.instructions).toContain('overallScore: 6,') // 8, 7, 3, 6 and 5 average 5.8.
 })

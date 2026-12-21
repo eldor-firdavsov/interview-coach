@@ -123,9 +123,9 @@
 html:has(.story:not([style*="display: none"])) { scroll-behavior: smooth; }
 body:has(.story:not([style*="display: none"])) {
   .site-header { position: fixed; z-index: 20; pointer-events: none; }
-  .site-header a { pointer-events: auto; }
-  .site-header nav a { background: var(--room); color: #fff; }
-  .site-header nav a:hover { background: #24524e; }
+  .site-header :is(a, .language) { pointer-events: auto; }
+  .site-header :is(nav a, .language) { background: var(--room); color: #fff; }
+  .site-header :is(nav a, .language):hover { background: #24524e; }
   .story :focus-visible { outline-color: var(--marker); }
   footer { background: var(--room); color: #fff; }
 }

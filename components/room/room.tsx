@@ -5,6 +5,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { RoomOptions } from './scene'
 
+// Fonts arrive in parts, one per alphabet. This asks for the Latin, Cyrillic and Uzbek ones, if the font has them.
+const LETTERS = 'AaЯяʻ'
+
 type Props = Pick<RoomOptions, 'layout' | 'posting' | 'motion' | 'notes'> & {
   /** Shown instead of the moving room when a visitor prefers no motion or their device can't draw it. */
   picture: StaticImageData
@@ -35,9 +38,9 @@ export function Room({ picture, className, ...options }: Props) {
       const fonts = { display: styles.getPropertyValue('--font-display'), text: styles.getPropertyValue('--font-body') }
       const [{ startRoom }] = await Promise.all([
         import('./scene'),
-        document.fonts.load(`800 90px ${fonts.display}`),
-        document.fonts.load(`600 40px ${fonts.text}`),
-        document.fonts.load(`400 30px ${fonts.text}`),
+        document.fonts.load(`800 90px ${fonts.display}`, LETTERS),
+        document.fonts.load(`600 40px ${fonts.text}`, LETTERS),
+        document.fonts.load(`400 30px ${fonts.text}`, LETTERS),
       ])
       if (left) return
       const { layout, posting } = latest.current

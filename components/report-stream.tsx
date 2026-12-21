@@ -6,9 +6,11 @@ import { ReportView } from '@/components/report-view'
 import { Button } from '@/components/ui/button'
 import type { ReportEvent } from '@/lib/ai/coach'
 import type { InterviewQuestion } from '@/lib/db/types'
+import { useI18n } from '@/lib/i18n/client'
 import { reduceReport, START } from '@/lib/report-state'
 
 export function ReportStream({ id, questions }: { id: string; questions: InterviewQuestion[] }) {
+  const { t } = useI18n()
   const [state, dispatch] = useReducer(reduceReport, START)
   const started = useRef(false)
 
@@ -48,14 +50,14 @@ export function ReportStream({ id, questions }: { id: string; questions: Intervi
   return (
     <>
       <p role="status" className="sr-only">
-        {state.status === 'streaming' ? 'Writing your report' : state.status === 'done' ? 'Your report is ready' : ''}
+        {state.status === 'streaming' ? t.report.writing : state.status === 'done' ? t.report.ready : ''}
       </p>
       {state.status === 'error' && (
         <div role="alert" className="mb-10 border-l-4 border-correction bg-card p-5">
-          <p className="mb-4">The report couldn&apos;t be finished. Your answers are saved.</p>
+          <p className="mb-4">{t.report.failed}</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Button className="h-11 px-5 text-base" onClick={run}>Try again</Button>
-            <Link href="/example" className="font-medium text-primary underline">See an example report</Link>
+            <Button className="h-11 px-5 text-base" onClick={run}>{t.interview.retry}</Button>
+            <Link href="/example" className="font-medium text-primary underline">{t.report.seeExample}</Link>
           </div>
         </div>
       )}

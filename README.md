@@ -11,6 +11,7 @@ Interview practice for one specific job. Paste a job description, answer five qu
 - **Tailored questions.** Two behavioral, two technical and one about the role, written from the posting.
 - **Feedback on every answer.** A score out of 10 against a fixed rubric, and the one change that would help most.
 - **A streamed report.** Strengths, weak spots, a stronger version of your weakest answer, and what to practice next.
+- **Three languages.** The site and the interview work in English, Russian and Uzbek. The browser's language picks the first one, and addresses stay the same in all three.
 - **No sign-up needed.** Guests can start at once. Signing in keeps their interviews and adds a score history.
 
 ## How it works
@@ -49,6 +50,7 @@ Browsers can reach the database directly, so limits enforced only in the app cou
 
 ## Tradeoffs
 
+- **Uzbek depends on the provider.** Small free models write weaker Uzbek than English or Russian. The interviewer's lines between questions are hand-written, and the prompts carry examples in each language.
 - **Free tiers everywhere.** Function time is capped, so each AI attempt has a tight timeout. The keep-alive workflow stops the database from pausing. GitHub disables scheduled workflows after 60 days without repository activity.
 - **Scores can be faked, but only your own.** Scores are written with the user's own permissions, so someone could edit an unscored answer through the API. It affects nobody else, and preventing it would mean using the all-powerful secret key in more places.
 - **The per-IP limit is a speed bump.** A guest who calls the database directly can invent an IP hash. The per-guest and overall limits still apply, and the bot check guards guest creation.

@@ -1,10 +1,11 @@
 'use client'
 
 import { useMemo, useRef } from 'react'
+import { useI18n } from '@/lib/i18n/client'
 import seated from './pictures/seated.webp'
 import { advance, type Phase, SEATED, targetFor } from './motion'
 import { Room } from './room'
-import { pageTitle, type Sheet } from './sheet'
+import { blankSheet, type Sheet } from './sheet'
 
 type Props = {
   phase: Phase; position: number; total: number
@@ -15,11 +16,12 @@ type Props = {
 
 /** The interviewer writes while an answer is being scored, then turns the page around. */
 export function InterviewRoom({ phase, position, total, result, posting, className }: Props) {
+  const { t } = useI18n()
   const target = targetFor(phase, position, total)
   const now = useRef({ ...SEATED, day: target.day })
   const sheet = useMemo<Sheet>(
-    () => ({ heading: pageTitle(position, total), score: result?.score ?? null, tip: result?.tip ?? '' }),
-    [position, total, result],
+    () => ({ ...blankSheet(t.interview, position, total), score: result?.score ?? null, tip: result?.tip ?? '' }),
+    [t, position, total, result],
   )
   const onTable = useRef(sheet)
 

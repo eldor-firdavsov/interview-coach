@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { InterviewQuestion } from '@/lib/db/types'
+import { useI18n } from '@/lib/i18n/client'
+import { fill, plural } from '@/lib/i18n/text'
+import { useDraft } from '@/lib/i18n/use-draft'
 import { ANSWER, textLength } from '@/lib/limits'
-import { TYPE_LABEL } from './labels'
 
 type Props = {
   id: string; questions: InterviewQuestion[]; startAt: number
@@ -19,6 +21,7 @@ type Props = {
 }
 
 export function InterviewRunner({ id, questions, startAt, posting }: Props) {
+  const { locale, t } = useI18n()
   const [position, setPosition] = useState(startAt)
   const question = questions[position - 1]
   const [draft, setDraft] = useState(question.answer?.text ?? '')
@@ -27,6 +30,7 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
   const [result, setResult] = useState<{ score: number; tip: string }>()
   const [sending, setSending] = useState(false)
   const [problem, setProblem] = useState<'scoring_failed' | 'signed_out' | 'offline' | 'failed' | undefined>(question.answer ? 'scoring_failed' : undefined)
+  useDraft(`answer-${question.id}`, saved ? '' : draft, setDraft)
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => { if (position !== startAt) heading.current?.focus() }, [position, startAt])
@@ -82,14 +86,15 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
           <span key={q.id} className={`h-1.5 flex-1 ${q.position < position || (q.position === position && result) ? 'bg-primary' : 'bg-border'}`} />
         ))}
       </div>
-      <p className="font-medium text-muted-foreground">Question {position} of {questions.length} · {TYPE_LABEL[question.type]}</p>
+      <p className="font-medium text-muted-foreground">{fill(t.interview.question, { n: position, total: questions.length })} · {t.interview.types[question.type]}</p>
       <h1 ref={heading} tabIndex={-1} className="mt-2 mb-8 text-2xl leading-snug outline-none xl:text-[2.1rem]">
+        <span className="mb-3 block font-sans text-lg leading-relaxed font-normal tracking-normal text-balance">{t.interview.says[position - 1]}</span>
         {question.text}
       </h1>
 
       {!result && (
         <form onSubmit={submit} className="space-y-4">
-          <Label htmlFor="answer" className="text-base">Your answer</Label>
+          <Label htmlFor="answer" className="text-base">{t.interview.answer}</Label>
           <Textarea
             id="answer" value={draft} onChange={e => setDraft(e.target.value)} readOnly={saved || sending}
             aria-describedby="answer-help"
@@ -97,22 +102,22 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
           />
           <p id="answer-help" className={`text-sm ${length > ANSWER.max ? 'text-destructive' : 'text-muted-foreground'}`}>
             {length > ANSWER.max
-              ? `${(length - ANSWER.max).toLocaleString('en')} characters too long`
-              : "Answer as you would out loud. You can't edit it after submitting."}
+              ? plural(locale, t.form.tooLong, length - ANSWER.max)
+              : t.interview.help}
           </p>
           <Button type="submit" className="h-12 px-6 text-base" disabled={sending || length < ANSWER.min || length > ANSWER.max}>
-            {sending ? 'Reading your answer…' : problem ? 'Try again' : 'Submit answer'}
+            {sending ? t.interview.reading : problem ? t.interview.retry : t.interview.submit}
           </Button>
         </form>
       )}
 
       <div aria-live="polite" className="mt-4">
-        {problem === 'scoring_failed' && <p>Your answer is saved. Scoring is busy right now, so try again in a moment.</p>}
-        {problem === 'offline' && <p className="text-destructive">Your answer didn&apos;t send. Check your connection and try again.</p>}
-        {problem === 'failed' && <p className="text-destructive">Something went wrong on our side. Your answer is still here, so try again.</p>}
+        {problem === 'scoring_failed' && <p>{t.interview.scoringBusy}</p>}
+        {problem === 'offline' && <p className="text-destructive">{t.interview.offline}</p>}
+        {problem === 'failed' && <p className="text-destructive">{t.interview.failed}</p>}
         {problem === 'signed_out' && (
           <p className="text-destructive">
-            This browser is no longer signed in to this interview. Copy your answer, then <Link href={`/sign-in?next=/interview/${id}`} className="font-semibold underline">sign in</Link> if it&apos;s saved to your account.
+            {t.interview.signedOut} <Link href={`/sign-in?next=/interview/${id}`} className="font-semibold underline">{t.interview.signedOutLink}</Link>{t.interview.signedOutAfter}
           </p>
         )}
         {result && <MarkedAnswer text={draft} score={result.score} tip={result.tip} />}
@@ -121,8 +126,8 @@ export function InterviewRunner({ id, questions, startAt, posting }: Props) {
       {result && (
         <div className="mt-8">
           {position < questions.length
-            ? <Button className="h-12 px-6 text-base" onClick={next}>Next question</Button>
-            : <LinkButton href={`/interview/${id}/report`} className="h-12 px-6">See your report</LinkButton>}
+            ? <Button className="h-12 px-6 text-base" onClick={next}>{t.interview.next}</Button>
+            : <LinkButton href={`/interview/${id}/report`} className="min-h-12 px-6">{t.interview.toReport}</LinkButton>}
         </div>
       )}
       </div>

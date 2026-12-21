@@ -3,6 +3,7 @@ import { generateText, Output, streamText, type DeepPartial } from 'ai'
 import type { z } from 'zod'
 import { runWithFallback, untilAborted } from './fallback'
 import { questionsPrompt, reportPrompt, scorePrompt, type Prompt } from './prompts'
+import type { Locale } from '@/lib/i18n/config'
 import { getModels, type NamedModel } from './providers'
 export { weakest } from './weakest'
 import {
@@ -31,7 +32,7 @@ const generate = <S extends z.ZodType>(models: NamedModel[], timeoutMs: number, 
     return schema.parse(result.output)
   })
 
-export const generateQuestions = (input: Job, models = getModels()) =>
+export const generateQuestions = (input: Job & { language: Locale }, models = getModels()) =>
   generate(models, TIMEOUT_MS.questions, QuestionSetSchema, questionsPrompt(input))
 
 export const scoreAnswer = (

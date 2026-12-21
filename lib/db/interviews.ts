@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { generateQuestions, scoreAnswer, streamReport, type ReportEvent } from '@/lib/ai/coach'
 import { AllProvidersFailedError } from '@/lib/ai/fallback'
 import type { RoleLevel } from '@/lib/ai/schemas'
+import type { Locale } from '@/lib/i18n/config'
 import { currentPosition, interviewTitle, toInterview, type Interview, type InterviewSummary } from './types'
 
 const LIMITS = ['limit_guest', 'limit_ip', 'limit_user'] as const
@@ -12,7 +13,7 @@ export type StartResult = { ok: true; id: string } | { ok: false; error: StartEr
 /** Reserves a slot, writes the questions, then saves both as a new interview. */
 export async function startInterview(
   db: SupabaseClient,
-  { jobDescription, level, ipHash }: { jobDescription: string; level: RoleLevel; ipHash: string },
+  { jobDescription, level, language, ipHash }: { jobDescription: string; level: RoleLevel; language: Locale; ipHash: string },
 ): Promise<StartResult> {
   const reservation = await db.rpc('reserve_session', { p_ip_hash: ipHash })
   if (reservation.error) {
@@ -23,7 +24,7 @@ export async function startInterview(
   }
 
   try {
-    const { value } = await generateQuestions({ jobDescription, level })
+    const { value } = await generateQuestions({ jobDescription, level, language })
     const created = await db.rpc('create_interview', {
       p_usage_id: reservation.data,
       p_job_description: jobDescription,
@@ -59,14 +60,14 @@ export async function getInterview(db: SupabaseClient, id: string): Promise<Inte
 }
 
 /** The user's interviews, newest first. */
-export async function listInterviews(db: SupabaseClient): Promise<InterviewSummary[]> {
+export async function listInterviews(db: SupabaseClient, untitled?: string): Promise<InterviewSummary[]> {
   const { data, error } = await db
     .from('interview_sessions')
     .select('id, status, job_title, company, overall_score, created_at, completed_at')
     .order('created_at', { ascending: false })
   if (error) throw error
   return data.map(row => ({
-    id: row.id, title: interviewTitle({ jobTitle: row.job_title, company: row.company }),
+    id: row.id, title: interviewTitle({ jobTitle: row.job_title, company: row.company }, untitled),
     createdAt: row.created_at, completedAt: row.completed_at, status: row.status, overallScore: row.overall_score,
   }))
 }

@@ -1,15 +1,17 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { prepareSignIn } from '@/app/sign-in/actions'
+import { prepareSignIn } from '@/lib/auth/actions'
 import { useTurnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { createBrowserSupabase } from '@/lib/db/client-browser'
+import { useI18n } from '@/lib/i18n/client'
 
 const emailEnabled = process.env.NEXT_PUBLIC_EMAIL_SIGNIN === '1'
 
 export function SignInForm({ next }: { next: string }) {
+  const t = useI18n().t.signIn
   const turnstile = useTurnstile()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
@@ -63,25 +65,25 @@ export function SignInForm({ next }: { next: string }) {
   }
 
   if (sent) {
-    return <p role="status" className="border-l-4 border-marker bg-card p-4 text-lg">Check your email and open the link in this browser.</p>
+    return <p role="status" className="border-l-4 border-marker bg-card p-4 text-lg">{t.sent}</p>
   }
   return (
     <div className="space-y-6">
-      <Button className="h-12 w-full text-base" disabled={busy} onClick={google}>Continue with Google</Button>
+      <Button className="h-12 w-full text-base" disabled={busy} onClick={google}>{t.google}</Button>
       {emailEnabled && (
         <form onSubmit={sendLink} className="space-y-3 border-t border-border pt-6">
-          <Label htmlFor="email" className="text-base">Email</Label>
+          <Label htmlFor="email" className="text-base">{t.email}</Label>
           <input
             id="email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}
             className="h-12 w-full rounded-md border border-input bg-card px-3 text-base"
           />
           {turnstile.widget}
           <Button type="submit" variant="outline" className="h-12 w-full text-base" disabled={busy || !turnstile.ready}>
-            Email me a sign-in link
+            {t.send}
           </Button>
         </form>
       )}
-      {failed && <p role="alert" className="text-destructive">Sign-in didn&apos;t start. Check your connection and try again.</p>}
+      {failed && <p role="alert" className="text-destructive">{t.failed}</p>}
     </div>
   )
 }

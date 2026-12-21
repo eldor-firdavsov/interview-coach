@@ -39,8 +39,8 @@ export function currentPosition(interview: Interview): number | null {
   return interview.questions.find(q => q.answer?.score == null)?.position ?? null
 }
 
-export function interviewTitle({ jobTitle, company }: Pick<Interview, 'jobTitle' | 'company'>): string {
-  return [jobTitle ?? 'Untitled role', company].filter(Boolean).join(' · ')
+export function interviewTitle({ jobTitle, company }: Pick<Interview, 'jobTitle' | 'company'>, untitled = 'Untitled role'): string {
+  return [jobTitle ?? untitled, company].filter(Boolean).join(' · ')
 }
 
 export type InterviewSummary = {

@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { StartForm } from '@/components/start-form'
 import { buttonVariants } from '@/components/ui/button'
-import { EXAMPLE } from '@/lib/example-report'
+import type { Example } from '@/lib/example-report'
+import { useI18n } from '@/lib/i18n/client'
+import type { Sample } from '@/lib/samples'
 import { cn } from '@/lib/utils'
 import { clamp, mix, smooth, storyAt } from './motion'
 import morning from './pictures/morning.webp'
@@ -12,9 +14,6 @@ import { Room } from './room'
 import { sheetsFor } from './sheet'
 
 const STEPS = 4
-const posting = { title: EXAMPLE.jobTitle, company: EXAMPLE.company }
-const sheets = sheetsFor(EXAMPLE.questions)
-sheets[2] = { ...sheets[2], note: 'You measured before changing anything, and you named the tool you would use.' }
 
 function Step({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
@@ -33,7 +32,14 @@ const title = 'text-4xl leading-[0.98] md:text-[clamp(2.5rem,4.5vw,4.4rem)]'
 const body = 'mt-3 max-w-[26em] text-balance md:mt-5 md:text-lg'
 
 /** Scrolling walks the visitor through one interview, from arriving in the morning to five notes at night. */
-export function HomeStory() {
+export function HomeStory({ example, samples }: { example: Pick<Example, 'jobTitle' | 'company' | 'questions'>; samples: Sample[] }) {
+  const { t } = useI18n()
+  const [arrive, asked, scored, turned] = t.home.steps
+  const posting = { title: example.jobTitle, company: example.company }
+  const sheets = useMemo(
+    () => sheetsFor(t.interview, example.questions).map((sheet, i) => (i === 2 ? { ...sheet, note: t.home.note } : sheet)),
+    [t, example],
+  )
   const story = useRef<HTMLDivElement>(null)
   const seen = useRef(0)
 
@@ -73,30 +79,30 @@ export function HomeStory() {
         notes={() => ({ sheets, current: 2 })}
       />
       <Step>
-        <h1 className="text-[2.9rem] leading-[0.95] md:max-w-[5.4em] md:text-[clamp(3rem,6.6vw,6.5rem)]">Sit down before it counts</h1>
-        <p className={body}>Practice the interview for one specific job. Paste the posting and take a seat. No sign-up needed.</p>
+        <h1 className="text-[2.9rem] leading-[0.95] md:max-w-[5.4em] md:text-[clamp(3rem,6.6vw,6.5rem)]">{arrive.title}</h1>
+        <p className={body}>{arrive.text}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 md:mt-7">
-          <a href="#start" className={cn(buttonVariants(), 'h-14 px-7 text-lg')}>Start interview</a>
-          <Link href="/example" className="py-2 font-semibold underline underline-offset-4">See an example report</Link>
+          <a href="#start" className={cn(buttonVariants(), 'h-14 px-7 text-lg')}>{t.form.start}</a>
+          <Link href="/example" className="py-2 font-semibold underline underline-offset-4">{t.home.example}</Link>
         </div>
       </Step>
       <Step>
-        <h2 className={title}>They ask about the job you pasted</h2>
-        <p className={body}>Five questions, written from its duties and skills. You answer in your own words.</p>
+        <h2 className={title}>{asked.title}</h2>
+        <p className={body}>{asked.text}</p>
       </Step>
       <Step>
-        <h2 className={title}>While you answer, they take notes</h2>
-        <p className={body}>Every answer gets a score out of 10, based on what you actually said.</p>
+        <h2 className={title}>{scored.title}</h2>
+        <p className={body}>{scored.text}</p>
       </Step>
       <Step dark>
-        <h2 className={title}>Then they turn the page around</h2>
-        <p className={body}>You see the score, and the one change that would improve it most.</p>
+        <h2 className={title}>{turned.title}</h2>
+        <p className={body}>{turned.text}</p>
       </Step>
       <section id="start" className="relative flex min-h-svh flex-col justify-end md:justify-center md:px-14 md:py-24">
         <div className="mt-[42svh] bg-background px-5 py-7 text-foreground md:mt-0 md:max-w-[31rem] md:rounded-lg md:p-7">
-          <h2 className="text-3xl md:text-4xl">Leave with all five</h2>
-          <p className="mt-2 mb-5 text-muted-foreground">Your report puts the notes together and says what to practice next.</p>
-          <StartForm compact />
+          <h2 className="text-3xl md:text-4xl">{t.home.formTitle}</h2>
+          <p className="mt-2 mb-5 text-muted-foreground">{t.home.formText}</p>
+          <StartForm samples={samples} compact />
         </div>
       </section>
     </div>

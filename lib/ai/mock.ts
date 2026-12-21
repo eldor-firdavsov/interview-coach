@@ -29,9 +29,19 @@ const usage = {
 }
 const finishReason = { unified: 'stop' as const, raw: undefined }
 
-function reply(options: { responseFormat?: unknown }): string {
+const TRANSLATED = {
+  'in Russian': 'Расскажите о случае, когда вы не согласились с коллегой.',
+  'in Uzbek': 'Hamkasbingiz bilan kelisha olmagan holatni aytib bering.',
+}
+
+function reply(options: { responseFormat?: unknown; prompt: unknown }): string {
   const schema = JSON.stringify(options.responseFormat ?? {})
-  if (schema.includes('"questions"')) return JSON.stringify(questions)
+  if (schema.includes('"questions"')) {
+    const asked = JSON.stringify(options.prompt)
+    const text = Object.entries(TRANSLATED).find(([language]) => asked.includes(language))?.[1]
+    const [first, ...rest] = questions.questions
+    return JSON.stringify({ ...questions, questions: [text ? { ...first, text } : first, ...rest] })
+  }
   if (schema.includes('"overallScore"')) return JSON.stringify(report)
   return JSON.stringify(answerScore)
 }
