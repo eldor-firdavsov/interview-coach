@@ -28,7 +28,7 @@ flowchart LR
 
 ### AI fallback chain
 
-Every AI call tries Gemini, then Groq, then OpenRouter. A rate limit, a timeout, an error, or output that doesn't match its schema all count as failures and move on to the next provider. The provider that scored each answer is stored with it.
+Every AI call tries Gemini, then Groq, then OpenRouter. A rate limit, a timeout, an error, or output that doesn't match its schema all count as failures and move on to the next provider. If they all fail but one is only over its per-minute limit, the call waits for that limit to end and tries again, within the function's 60 seconds. The provider that scored each answer is stored with it.
 
 The report is harder, because a provider can fail after half of it is on screen. The stream then sends a `reset` event, the page clears, and the next provider starts from the top, so two reports are never mixed. Closing the tab doesn't stop the report from being finished and saved.
 

@@ -19,8 +19,16 @@ test('one provider can list several models, tried in order', () => {
   expect(chain()).toEqual([['openrouter', 'a/one:free'], ['openrouter', 'b/two:free']])
 })
 
-test('at most three attempts, so a request fits in one function call', () => {
+test('Groq has a backup model with its own free limits', () => {
+  vi.stubEnv('GROQ_API_KEY', 'k')
+  vi.stubEnv('GROQ_MODEL', 'big')
+  expect(chain()).toEqual([['groq', 'big'], ['groq', 'openai/gpt-oss-20b']])
+  vi.stubEnv('GROQ_MODEL', 'openai/gpt-oss-20b')
+  expect(chain()).toEqual([['groq', 'openai/gpt-oss-20b']])
+})
+
+test('at most four attempts', () => {
   vi.stubEnv('OPENROUTER_API_KEY', 'k')
-  vi.stubEnv('OPENROUTER_MODEL', 'a,b,c,d')
-  expect(chain()).toHaveLength(3)
+  vi.stubEnv('OPENROUTER_MODEL', 'a,b,c,d,e')
+  expect(chain()).toHaveLength(4)
 })

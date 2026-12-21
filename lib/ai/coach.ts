@@ -1,7 +1,7 @@
 import 'server-only'
 import { generateText, Output, streamText, type DeepPartial } from 'ai'
 import type { z } from 'zod'
-import { runWithFallback, untilAborted } from './fallback'
+import { attempts, runWithFallback, untilAborted } from './fallback'
 import { questionsPrompt, reportPrompt, scorePrompt, type Prompt } from './prompts'
 import type { Locale } from '@/lib/i18n/config'
 import { getModels, type NamedModel } from './providers'
@@ -11,7 +11,6 @@ import {
   type QuestionType, type Report, type RoleLevel,
 } from './schemas'
 
-// Three attempts at the slowest call must fit in a 60-second function.
 const TIMEOUT_MS = { questions: 18_000, score: 10_000, report: 18_000 }
 
 export type ScoredAnswer = {
@@ -26,9 +25,12 @@ export type ReportEvent =
 
 type Job = { jobDescription: string; level: RoleLevel }
 
+// Thinking counts against Groq's small per-minute limit, and short answers don't need much of it.
+const BRIEF = { groq: { reasoningEffort: 'low' } }
+
 const generate = <S extends z.ZodType>(models: NamedModel[], timeoutMs: number, schema: S, prompt: Prompt) =>
   runWithFallback<z.infer<S>>(models, timeoutMs, async (model, abortSignal) => {
-    const result = await generateText({ model, ...prompt, abortSignal, maxRetries: 0, output: Output.object({ schema }) })
+    const result = await generateText({ model, ...prompt, abortSignal, maxRetries: 0, providerOptions: BRIEF, output: Output.object({ schema }) })
     return schema.parse(result.output)
   })
 
@@ -49,12 +51,11 @@ export async function* streamReport(
   const prompt = reportPrompt(input)
   let shown = false
 
-  for (const { name, model } of models) {
+  for await (const { name, model, signal, fail } of attempts(models, TIMEOUT_MS.report)) {
     if (shown) {
       yield { type: 'reset' }
       shown = false
     }
-    const signal = AbortSignal.timeout(TIMEOUT_MS.report)
     try {
       let streamError: unknown
       const result = streamText({
@@ -73,6 +74,7 @@ export async function* streamReport(
       yield { type: 'done', report: ReportSchema.parse(await untilAborted(Promise.resolve(result.output), signal)) }
       return
     } catch (error) {
+      fail(error)
       console.warn(`Report: ${name} failed`, error instanceof Error ? error.message : error)
     }
   }

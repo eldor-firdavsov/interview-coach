@@ -33,6 +33,15 @@ describe('runWithFallback', () => {
     expect(hung?.aborted).toBe(true)
   })
 
+  test('stops in time for the function to answer, however many providers hang', async () => {
+    vi.useFakeTimers()
+    let failed = false
+    void runWithFallback([...models, ...models], 18_000, () => new Promise<string>(() => {})).catch(() => { failed = true })
+    await vi.advanceTimersByTimeAsync(55_000)
+    vi.useRealTimers()
+    expect(failed).toBe(true)
+  })
+
   test('reports every failure in order when all fail', async () => {
     const error = await runWithFallback(models, 1000, async m => { throw new Error(`${m} down`) }).catch(e => e)
     expect(error).toBeInstanceOf(AllProvidersFailedError)
@@ -53,14 +62,14 @@ describe('getModels', () => {
 
   test('keeps the fallback order', () => {
     configure()
-    expect(names()).toEqual(['gemini', 'groq', 'openrouter'])
+    expect(names()).toEqual(['gemini', 'groq', 'groq', 'openrouter'])
   })
 
   test('skips a provider missing its key or model', () => {
     configure({ GROQ_API_KEY: '' })
     expect(names()).toEqual(['gemini', 'openrouter'])
     configure({ GEMINI_MODEL: '' })
-    expect(names()).toEqual(['groq', 'openrouter'])
+    expect(names()).toEqual(['groq', 'groq', 'openrouter'])
   })
 
   test('mock mode replaces every provider, and is refused in production', () => {

@@ -1,4 +1,4 @@
-import { simulateReadableStream } from 'ai'
+import { APICallError, simulateReadableStream } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import type { NamedModel, ProviderName } from '@/lib/ai/providers'
 import type { Report } from '@/lib/ai/schemas'
@@ -47,3 +47,18 @@ export const streaming = (name: ProviderName, pieces: string[], dies = false): N
     }),
   }),
 })
+
+/** Refuses the first calls because of a rate limit that ends after `seconds`, then works. */
+export const limited = (name: ProviderName, seconds: number, works: NamedModel, times = 1): NamedModel => {
+  const real = works.model as MockLanguageModelV4
+  let calls = 0
+  const refuse = () => {
+    if (calls++ < times) throw new APICallError({
+      message: 'Rate limit reached', url: 'http://ai', requestBodyValues: {}, statusCode: 429, responseHeaders: { 'retry-after': String(seconds) },
+    })
+  }
+  return { name, model: new MockLanguageModelV4({
+    doGenerate: async options => { refuse(); return real.doGenerate(options) },
+    doStream: async options => { refuse(); return real.doStream(options) },
+  }) }
+}

@@ -8,8 +8,10 @@ import { mockModel } from './mock'
 export type ProviderName = 'gemini' | 'groq' | 'openrouter' | 'mock'
 export type NamedModel = { name: ProviderName; model: LanguageModel }
 
-// More slow failures than this would outlast the 60-second function.
-const MAX_ATTEMPTS = 3
+const MAX_ATTEMPTS = 4
+
+// Groq counts free limits for each model separately, so this one still works when the main one has run out.
+const GROQ_BACKUP = 'openai/gpt-oss-20b'
 
 /**
  * The fallback chain, in order. Providers without a key and a model are left out.
@@ -24,7 +26,7 @@ export function getModels(): NamedModel[] {
 
   const chain: { name: ProviderName; key?: string; id?: string; create: (apiKey: string, id: string) => LanguageModel }[] = [
     { name: 'gemini', key: env.GOOGLE_GENERATIVE_AI_API_KEY, id: env.GEMINI_MODEL, create: (apiKey, id) => createGoogleGenerativeAI({ apiKey })(id) },
-    { name: 'groq', key: env.GROQ_API_KEY, id: env.GROQ_MODEL, create: (apiKey, id) => createGroq({ apiKey })(id) },
+    { name: 'groq', key: env.GROQ_API_KEY, id: env.GROQ_MODEL && `${env.GROQ_MODEL},${GROQ_BACKUP}`, create: (apiKey, id) => createGroq({ apiKey })(id) },
     { name: 'openrouter', key: env.OPENROUTER_API_KEY, id: env.OPENROUTER_MODEL, create: (apiKey, id) => 
       // Free models think before they answer, which can outlast the time limits. NVIDIA's let us
       // turn that off; some others refuse the request if it's off, so they get the shortest setting.
@@ -32,7 +34,7 @@ export function getModels(): NamedModel[] {
   ]
   return chain
     .flatMap(({ name, key, id, create }) => {
-      const ids = (id ?? '').split(',').map(i => i.trim()).filter(Boolean)
+      const ids = [...new Set((id ?? '').split(',').map(i => i.trim()).filter(Boolean))]
       return key ? ids.map(i => ({ name, model: create(key, i) })) : []
     })
     .slice(0, MAX_ATTEMPTS)
