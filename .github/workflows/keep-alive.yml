@@ -15,4 +15,6 @@ jobs:
         env:
           URL: ${{ vars.SUPABASE_URL }}
           KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-        run: curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "content-type: application/json" -d '{}'
+        # A block, because the header's colon would break a one-line value.
+        run: |
+          curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "content-type: application/json" -d '{}'

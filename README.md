@@ -2,7 +2,9 @@
 
 Interview practice for one specific job. Paste a job description, answer five questions written for it, and get a score and a tip after each answer, then a full report.
 
-<!-- Launch: add the live link and a GIF of the core loop here. -->
+**Live:** https://interview-coach-chi-one.vercel.app
+
+<!-- Add a GIF of the core loop here once the design is final. -->
 
 ## What it does
 
