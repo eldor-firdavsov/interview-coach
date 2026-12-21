@@ -40,3 +40,10 @@ test('the interview works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
 })
+
+test('the privacy page is linked from the home page', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page).toHaveURL('/privacy')
+  await expect(page.getByRole('heading', { name: 'Deleting your data' })).toBeVisible()
+})

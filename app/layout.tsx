@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Hanken_Grotesk, Literata } from 'next/font/google'
+import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import './globals.css'
 
@@ -20,6 +21,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </a>
         <SiteHeader />
         <main id="main" className="flex-1">{children}</main>
+        <footer className="mx-auto w-full max-w-5xl px-5 py-6 text-sm text-muted-foreground">
+          <Link href="/privacy" className="inline-block py-2 underline-offset-4 hover:underline">Privacy</Link>
+        </footer>
       </body>
     </html>
   )
