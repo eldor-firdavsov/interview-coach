@@ -8,6 +8,7 @@ on:
 permissions: {}
 jobs:
   ping:
+    if: vars.SUPABASE_URL != ''
     runs-on: ubuntu-latest
     steps:
       - name: Run a tiny query
