@@ -11,7 +11,7 @@ import {
 } from './schemas'
 
 // Three attempts at the slowest call must fit in a 60-second function.
-const TIMEOUT_MS = { questions: 15_000, score: 10_000, report: 18_000 }
+const TIMEOUT_MS = { questions: 18_000, score: 10_000, report: 18_000 }
 
 export type ScoredAnswer = {
   position: number; type: QuestionType; question: string; answer: string; score: number; tip: string

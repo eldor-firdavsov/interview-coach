@@ -6,5 +6,6 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: { baseURL: 'http://localhost:3000', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
-  webServer: { command: 'npm run start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI },
+  // Always its own server with canned AI, so tests never spend the free daily allowance.
+  webServer: { command: 'npm run start', url: 'http://localhost:3000', env: { AI_MOCK: '1' }, reuseExistingServer: false },
 })

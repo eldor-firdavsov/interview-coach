@@ -8,7 +8,13 @@ import { mockModel } from './mock'
 export type ProviderName = 'gemini' | 'groq' | 'openrouter' | 'mock'
 export type NamedModel = { name: ProviderName; model: LanguageModel }
 
-/** The fallback chain, in order. Providers without a key and a model are left out. */
+// More slow failures than this would outlast the 60-second function.
+const MAX_ATTEMPTS = 3
+
+/**
+ * The fallback chain, in order. Providers without a key and a model are left out.
+ * A model setting can be a comma-separated list, because free models are often rate-limited one at a time.
+ */
 export function getModels(): NamedModel[] {
   const env = process.env
   if (env.AI_MOCK === '1') {
@@ -19,7 +25,15 @@ export function getModels(): NamedModel[] {
   const chain: { name: ProviderName; key?: string; id?: string; create: (apiKey: string, id: string) => LanguageModel }[] = [
     { name: 'gemini', key: env.GOOGLE_GENERATIVE_AI_API_KEY, id: env.GEMINI_MODEL, create: (apiKey, id) => createGoogleGenerativeAI({ apiKey })(id) },
     { name: 'groq', key: env.GROQ_API_KEY, id: env.GROQ_MODEL, create: (apiKey, id) => createGroq({ apiKey })(id) },
-    { name: 'openrouter', key: env.OPENROUTER_API_KEY, id: env.OPENROUTER_MODEL, create: (apiKey, id) => createOpenRouter({ apiKey })(id) },
+    { name: 'openrouter', key: env.OPENROUTER_API_KEY, id: env.OPENROUTER_MODEL, create: (apiKey, id) => 
+      // Free models think before they answer, which can outlast the time limits. NVIDIA's let us
+      // turn that off; some others refuse the request if it's off, so they get the shortest setting.
+      createOpenRouter({ apiKey })(id, { reasoning: { effort: id.startsWith('nvidia/') ? 'none' : 'low' } }) },
   ]
-  return chain.flatMap(({ name, key, id, create }) => (key && id ? [{ name, model: create(key, id) }] : []))
+  return chain
+    .flatMap(({ name, key, id, create }) => {
+      const ids = (id ?? '').split(',').map(i => i.trim()).filter(Boolean)
+      return key ? ids.map(i => ({ name, model: create(key, i) })) : []
+    })
+    .slice(0, MAX_ATTEMPTS)
 }

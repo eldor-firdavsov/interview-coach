@@ -66,7 +66,7 @@ To run without a Supabase account, use a local one instead of steps 3 and 4: `np
 | Command | What it does |
 |---|---|
 | `npm test` | Unit tests, plus security and limit tests on an in-memory Postgres |
-| `npm run e2e` | The whole flow in a browser, including sign-in. Needs a build and a local Supabase, with `AI_MOCK=1` and `NEXT_PUBLIC_EMAIL_SIGNIN=1` |
+| `npm run e2e` | The whole flow in a browser, including sign-in, with canned AI replies. Stop the dev server first. Needs a build and a local Supabase, with `NEXT_PUBLIC_EMAIL_SIGNIN=1` |
 | `npm run check-models` | Checks that each configured AI model can produce every output shape |
 
 ## Next

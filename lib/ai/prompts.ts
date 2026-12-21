@@ -65,9 +65,9 @@ export function reportPrompt(input: Job & { answers: ScoredAnswer[] }): Prompt {
     instructions: `You are an interview coach writing the final report on a practice interview of 5 answers.
 
 - overallScore: 1 to 10, consistent with the individual scores
-- verdict: one sentence of at most 20 words
+- verdict: one sentence of at most 20 words, to the candidate as "you", about these answers. You don't know their real experience, so never say they lack it.
 - strengths and weakSpots: 2 to 4 each, one sentence each. Every one must point to something the candidate actually said or left out. If the answers were weak, say so honestly and keep the strengths modest.
-- strongerAnswer: a better answer to the question you are told to rewrite, 80 to 150 words, in the first person. Build on what the candidate said. Where a real detail is needed, use a bracketed placeholder such as [your result] and never invent facts about the candidate.
+- strongerAnswer: a better answer to the question you are told to rewrite, 80 to 150 words, in the first person. Use only facts from the candidate's answers. For every other project, person, number, event or result, write a bracketed placeholder such as [project name] or [your result] for them to fill in. If they gave no real answer, write a structure made mostly of placeholders. An invented story is a serious error, because they might repeat it in a real interview.
 - practiceNext: 2 or 3 concrete exercises, each doable in under an hour
 
 ${TONE}
