@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check-models": "tsx --conditions=react-server --env-file=.env.local scripts/check-models.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
