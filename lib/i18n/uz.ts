@@ -2,8 +2,9 @@ import type { Dictionary } from './en'
 
 export const uz: Dictionary = {
   meta: {
-    title: 'Markup: aniq bir ish uchun suhbatga tayyorgarlik',
-    description: 'Vakansiya matnini joylang, unga mos beshta savolga javob bering va har bir javobingizga halol baho oling.',
+    title: 'AI bilan bepul ish suhbati mashqi | Markup',
+    description: 'Vakansiyani joylang va AI bilan ish suhbatini mashq qiling: shu ish boʻyicha 5 ta savol, har javobga baho va maslahat, oxirida hisobot. Bepul, roʻyxatdan oʻtmasdan.',
+    exampleDescription: 'Tayyor suhbat hisoboti: baholar, maslahatlar va eng zaif javobning kuchliroq varianti.',
     newInterview: 'Yangi suhbat', interview: 'Suhbat', report: 'Hisobot', example: 'Namuna hisobot',
     dashboard: 'Suhbatlarim', signIn: 'Kirish', privacy: 'Maxfiylik',
     privacyDescription: 'Markup nimalarni saqlaydi, ularni kim qayta ishlaydi va maʼlumotlarni qanday oʻchirish mumkin.',
@@ -56,6 +57,7 @@ export const uz: Dictionary = {
     practice: 'Endi nimani mashq qilish kerak', answers: 'Javoblaringiz', question: '{n}-savol',
     guest: 'Hozircha bu hisobot faqat shu qurilmada.', guestLink: 'Kirib, hisobotni saqlash',
     another: 'Yana mashq qilish', all: 'Barcha suhbatlarim', try: 'Oʻzingiz sinab koʻring', turn: 'Javobingizni oʻqish', back: 'Orqaga oʻgirish',
+    share: 'Doʻstlarga ulashish', shareText: 'AI bilan ish suhbatini mashq qildim. Savollar aynan siz tanlagan ish boʻyicha va bepul:', copied: 'Havola nusxalandi',
   },
   dashboard: {
     title: 'Suhbatlarim', new: 'Yangi suhbat', signOut: 'Chiqish',

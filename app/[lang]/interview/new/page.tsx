@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import { StartRoom } from '@/components/room/scenes'
 import { getI18n } from '@/lib/i18n/server'
 import { SAMPLES } from '@/lib/samples'
+import { pageAlternates } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).t.meta.newInterview }
+  const { locale, t } = await getI18n()
+  return { title: t.meta.newInterview, alternates: pageAlternates('/interview/new', locale) }
 }
 
 export default async function NewInterviewPage() {

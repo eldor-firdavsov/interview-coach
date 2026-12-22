@@ -4,6 +4,7 @@ import { LinkButton } from '@/components/link-button'
 import { ReportStream } from '@/components/report-stream'
 import { ReportRoom } from '@/components/room/scenes'
 import { ReportView } from '@/components/report-view'
+import { ShareButton } from '@/components/share-button'
 import { createServerSupabase, getUser } from '@/lib/db/client-server'
 import { getInterview } from '@/lib/db/interviews'
 import { currentPosition } from '@/lib/db/types'
@@ -35,11 +36,13 @@ export default async function ReportPage({ params }: PageProps<'/[lang]/intervie
     <div className="space-y-4">
       <p>{t.report.guest}</p>
       <LinkButton href={`/sign-in?next=/interview/${id}/report`}>{t.report.guestLink}</LinkButton>
+      <ShareButton />
     </div>
   ) : (
     <div className="flex flex-wrap gap-3">
       <LinkButton href="/interview/new">{t.report.another}</LinkButton>
       <LinkButton href="/dashboard" variant="quiet">{t.report.all}</LinkButton>
+      <ShareButton />
     </div>
   )
   const parts = { questions: interview.questions, title, actions }

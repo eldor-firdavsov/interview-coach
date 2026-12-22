@@ -13,7 +13,7 @@ import { getI18n } from '@/lib/i18n/server'
 import { formatDate } from '@/lib/format-date'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).t.meta.dashboard }
+  return { title: (await getI18n()).t.meta.dashboard, robots: { index: false } }
 }
 // Everything here depends on who is asking, so there is nothing to show before the data arrives.
 export const instant = false

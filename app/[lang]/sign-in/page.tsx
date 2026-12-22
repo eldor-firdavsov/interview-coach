@@ -11,7 +11,7 @@ import { EXAMPLES } from '@/lib/example-report'
 import { getI18n } from '@/lib/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).t.meta.signIn }
+  return { title: (await getI18n()).t.meta.signIn, robots: { index: false } }
 }
 // Everything here depends on who is asking, so there is nothing to show before the data arrives.
 export const instant = false

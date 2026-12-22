@@ -1,10 +1,12 @@
 # Markup
 
-Interview practice for one specific job. Paste a job description, answer five questions written for it, and get a score and a tip after each answer, then a full report.
+A free AI mock interview for one specific job. Paste a job description, answer five questions written for it, and get a score and a tip after each answer, then a full report. It works in English, Russian and Uzbek, with no sign-up.
 
-**Live:** https://interview-coach-chi-one.vercel.app
+**[Try it](https://interview-coach-chi-one.vercel.app)** or **[see an example report](https://interview-coach-chi-one.vercel.app/example)**
 
-<!-- Add a GIF of the core loop here once the design is final. -->
+[![A job is chosen, a question is answered in a 3D interview room, and the report lands on the table as papers.](docs/media/demo.webp)](https://interview-coach-chi-one.vercel.app)
+
+<sub>Recorded with sample AI replies.</sub>
 
 ## What it does
 
@@ -24,7 +26,7 @@ flowchart LR
   N --> G[Gemini] -.fails.-> Q[Groq] -.fails.-> O[OpenRouter]
 ```
 
-**Stack:** Next.js 16, React 19, TypeScript, Tailwind 4, Supabase, Vercel AI SDK 7, Zod, Recharts, Vitest, PGlite, Playwright.
+**Stack:** Next.js 16, React 19, TypeScript, Tailwind 4, three.js, Supabase, Vercel AI SDK 7, Zod, Recharts, Vitest, PGlite, Playwright.
 
 ### AI fallback chain
 

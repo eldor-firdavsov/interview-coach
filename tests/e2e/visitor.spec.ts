@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { start, test, tipFor } from './helpers'
+import { answerAll, start, test, tipFor } from './helpers'
 
 test('the form works again after practice was busy', async ({ page }) => {
   await page.route('**/api/interviews', route => route.fulfill({ status: 503, json: { error: 'busy' } }), { times: 1 })
@@ -96,4 +96,27 @@ test('a guest can sign in from the bar at the top', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('navigation').getByRole('link', { name: 'Sign in' }).click()
   await expect(page.getByRole('heading', { name: 'Sign in to keep your interviews' })).toBeVisible()
+})
+
+test('a finished report offers a link to the site, not to the report', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+  await start(page)
+  await answerAll(page)
+  await page.getByRole('button', { name: 'Share Markup' }).click()
+  await expect(page.getByRole('button', { name: 'Link Copied' })).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toMatch(/https:\/\/interview-coach-chi-one\.vercel\.app\/en$/)
+})
+
+test('search engines find the public pages and skip the private ones', async ({ page, request }) => {
+  expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml')
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('/uz/example')
+  await page.goto('/uz/example')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https:.*\/uz\/example$/)
+  await expect(page.locator('link[hreflang="ru"]')).toHaveAttribute('href', /^https:.*\/ru\/example$/)
+  const picture = await page.locator('meta[property="og:image"]').getAttribute('content')
+  expect((await request.get(new URL(picture!).pathname)).status()).toBe(200)
+  await page.goto('/sign-in')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })

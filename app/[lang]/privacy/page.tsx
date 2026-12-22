@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { QuietRoom } from '@/components/room/scenes'
 import { getI18n } from '@/lib/i18n/server'
+import { pageAlternates } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n()
-  return { title: t.meta.privacy, description: t.meta.privacyDescription }
+  const { locale, t } = await getI18n()
+  return { title: t.meta.privacy, description: t.meta.privacyDescription, alternates: pageAlternates('/privacy', locale) }
 }
 
 const CONTACT = 'firdavsove1@gmail.com'

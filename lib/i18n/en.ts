@@ -4,7 +4,7 @@ import type { Counted } from './text'
 type Section = { heading: string; paragraphs?: string[]; items?: string[] }
 
 export type Dictionary = {
-  meta: Record<'title' | 'description' | 'newInterview' | 'interview' | 'report' | 'example' | 'dashboard' | 'signIn' | 'privacy' | 'privacyDescription' | 'picture', string>
+  meta: Record<'title' | 'description' | 'exampleDescription' | 'newInterview' | 'interview' | 'report' | 'example' | 'dashboard' | 'signIn' | 'privacy' | 'privacyDescription' | 'picture', string>
   nav: Record<'skip' | 'main' | 'practice' | 'interviews' | 'signIn' | 'language' | 'privacy', string>
   home: {
     steps: { title: string; text: string }[]
@@ -22,7 +22,7 @@ export type Dictionary = {
   }
   report: Record<
     'title' | 'anyTitle' | 'example' | 'writing' | 'ready' | 'reading' | 'worked' | 'heldBack'
-    | 'stronger' | 'practice' | 'answers' | 'question' | 'guest' | 'guestLink' | 'another' | 'all' | 'try' | 'turn' | 'back', string>
+    | 'stronger' | 'practice' | 'answers' | 'question' | 'guest' | 'guestLink' | 'another' | 'all' | 'try' | 'turn' | 'back' | 'share' | 'shareText' | 'copied', string>
   dashboard: Record<'title' | 'new' | 'signOut' | 'empty' | 'trend' | 'trendSoon' | 'all' | 'continue' | 'untitled' | 'chart', string>
   signIn: Record<
     'title' | 'text' | 'guest' | 'google' | 'email' | 'send'
@@ -37,8 +37,9 @@ export type Dictionary = {
 
 export const en: Dictionary = {
   meta: {
-    title: 'Markup: interview practice for one specific job',
-    description: 'Paste a job description, answer five questions written for it, and get honest feedback on every answer.',
+    title: 'Free AI mock interview for your exact job | Markup',
+    description: 'Paste a job description and practice the interview with AI: five questions written for that job, a score and tip after each, and a full report. Free, no sign-up.',
+    exampleDescription: 'A finished mock interview report: the scores, the tips, and a stronger version of the weakest answer.',
     newInterview: 'New interview', interview: 'Interview', report: 'Report', example: 'Example report',
     dashboard: 'Your interviews', signIn: 'Sign in', privacy: 'Privacy',
     privacyDescription: 'What Markup stores, who processes it, and how to have it deleted.',
@@ -91,6 +92,7 @@ export const en: Dictionary = {
     practice: 'Practice next', answers: 'Your answers', question: 'Question {n}',
     guest: 'This report is only on this device for now.', guestLink: 'Sign In to Save It',
     another: 'Practice Again', all: 'See All Interviews', try: 'Try It Yourself', turn: 'Read Your Answer', back: 'Turn It Back',
+    share: 'Share Markup', shareText: 'I just practiced a job interview with AI. It asks about the exact job you paste, and it is free:', copied: 'Link Copied',
   },
   dashboard: {
     title: 'Your interviews', new: 'New Interview', signOut: 'Sign Out',

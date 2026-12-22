@@ -5,9 +5,11 @@ import { ReportView } from '@/components/report-view'
 import { EXAMPLES } from '@/lib/example-report'
 import { getI18n } from '@/lib/i18n/server'
 import { fill } from '@/lib/i18n/text'
+import { pageAlternates } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).t.meta.example }
+  const { locale, t } = await getI18n()
+  return { title: t.meta.example, description: t.meta.exampleDescription, alternates: pageAlternates('/example', locale) }
 }
 
 export default async function ExamplePage() {
