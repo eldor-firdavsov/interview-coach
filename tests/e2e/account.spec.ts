@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { answerAll, emailedLink, ownAddress, start, test } from './helpers'
+import { answerAll, emailedLink, ownAddress, start, test, reportWritten } from './helpers'
 
 async function signIn(page: Page, email: string) {
   await page.getByLabel('Email').fill(email)
@@ -28,7 +28,7 @@ test('guest interviews follow the visitor into a new account, then into an exist
   await answerAll(second)
   await second.getByRole('link', { name: 'Sign in to save it' }).click()
   await signIn(second, email)
-  await expect(second.getByRole('heading', { name: 'Practice next' })).toBeVisible()
+  await reportWritten(second)
   await second.goto('/dashboard')
   await expect(second.getByRole('main').getByRole('listitem')).toHaveCount(2)
   await expect(second.getByRole('heading', { name: 'Score over time' })).toBeVisible()

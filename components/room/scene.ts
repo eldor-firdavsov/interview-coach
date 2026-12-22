@@ -99,7 +99,7 @@ export function startRoom({ container, fonts, clear, posting, covered, motion, n
     g.fillStyle = '#fff'
     g.fillRect(0, 0, 512, 700)
     g.fillStyle = '#17211f'
-    g.font = `800 44px ${fonts.display}`
+    g.font = `800 44px ${fonts.text}`
     g.fillText(next.title, 44, 84, 424)
     g.font = `400 22px ${fonts.text}`
     if (next.company) g.fillText(next.company, 44, 122, 424)
@@ -229,7 +229,9 @@ export function startRoom({ container, fonts, clear, posting, covered, motion, n
     if (area) {
       const seen = 2 * eye.distanceTo(focus) * Math.tan((42 * Math.PI) / 360)
       const wide = mix(a.wide, b.wide, part)
-      wanted.away = clamp(Math.max(wide / (seen * camera.aspect * area.width), mix(a.tall, b.tall, part) / (seen * area.height)), 0.78, mix(a.most, b.most, part))
+      // Looking down at the whole table, only its depth has to fit, so a narrow phone isn't pushed back off the table.
+      const across = area.width * area.height > 0.9 ? 0 : wide / (seen * camera.aspect * area.width)
+      wanted.away = clamp(Math.max(across, mix(a.tall, b.tall, part) / (seen * area.height)), 0.78, mix(a.most, b.most, part))
       wanted.x = 0.5 - area.x - area.width / 2
       wanted.y = 0.5 - area.y - area.height / 2
     } else if (!phone) wanted.x = -mix(a.shift, b.shift, part) * Math.min(1, camera.aspect / 1.5)
@@ -286,10 +288,11 @@ export function startRoom({ container, fonts, clear, posting, covered, motion, n
     // Notes
     const { sheets, current } = notes()
     const { fan } = now
+    const gone = smooth(0, 1, now.gone ?? 0)
     const turn = smooth(0, 1, now.turn)
     const lift = Math.sin(turn * Math.PI)
     const nib = main.write(sheets[current], now.write)
-    main.mesh.position.set(mix(turn * 0.1, 0, fan), 0.804 + lift * 0.2, mix(mix(-0.3, 0, turn), 0.12, fan))
+    main.mesh.position.set(mix(turn * 0.1, 0, fan), 0.804 + lift * 0.2 + gone * 0.5, mix(mix(-0.3, 0, turn), 0.12, fan) + gone * 1.2)
     main.mesh.rotation.set(lift * 0.5, Math.PI * (1 - turn) + 0.03 * (1 - fan), lift * 0.25)
     others.forEach(({ x, mesh, write }, i) => {
       const away = Math.abs(x)
@@ -298,10 +301,13 @@ export function startRoom({ container, fonts, clear, posting, covered, motion, n
       mesh.visible = slide > 0 && extra !== undefined
       if (!mesh.visible) return
       write(extra, 1)
-      mesh.position.set(x * 0.5 * slide, 0.806 + i * 0.001 + Math.sin(slide * Math.PI) * 0.16, mix(-1.1, 0.12 + away * 0.035, slide))
+      // Last of all they slide off toward the visitor, the outer ones first.
+      const off = smooth(away * 0.12, 0.6 + away * 0.1, gone)
+      mesh.position.set(x * 0.5 * slide * (1 + off), 0.806 + i * 0.001 + Math.sin(slide * Math.PI) * 0.16 + off * 0.5, mix(-1.1, 0.12 + away * 0.035, slide) + off * 1.3)
       mesh.rotation.y = mix(1.4 * x, -x * 0.07, slide)
     })
     const lifted = Math.sin(now.pen * Math.PI) * 0.12
+    room.pen.visible = gone < 0.5
     room.pen.position.set(mix(0.42, -(nib.x - 0.5) * 0.48, now.pen), 0.81 + lifted, mix(-0.36, -0.3 - (nib.y - 0.5) * 0.656, now.pen))
     room.pen.rotation.set(mix(-1.57, -0.5, now.pen), 0, mix(0.3, -0.45, now.pen))
     postedPage.position.x = mix(-0.42, -1.05, smooth(0, 0.6, now.turn))

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { start, test } from './helpers'
+import { start, test, tipFor } from './helpers'
 
 test('the form works again after practice was busy', async ({ page }) => {
   await page.route('**/api/interviews', route => route.fulfill({ status: 503, json: { error: 'busy' } }), { times: 1 })
@@ -27,7 +27,7 @@ test('losing the internet is announced, and so is getting it back', async ({ pag
   await context.setOffline(false)
   await expect(page.getByText("You're back online.")).toBeVisible()
   await notice.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+  await expect(page.getByText(tipFor(1))).toBeVisible()
 })
 
 test('a visitor who lost their session is told, and keeps their answer', async ({ page, context }) => {
@@ -47,7 +47,7 @@ test('the interview works with the keyboard alone', async ({ page }) => {
   await page.keyboard.type('Typed without a mouse.')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+  await expect(page.getByText(tipFor(1))).toBeVisible()
 })
 
 test('the privacy page is linked from the home page', async ({ page }) => {

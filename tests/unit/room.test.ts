@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clearArea } from '@/components/room/frame'
-import { advance, blend, follow, type Motion, nightVisit, readingBack, REPORT, SEATED, storyAt, takeSeat, targetFor, wrap } from '@/components/room/motion'
+import { advance, blend, readingReport, follow, type Motion, nightVisit, readingBack, REPORT, SEATED, storyAt, takeSeat, targetFor, wrap } from '@/components/room/motion'
 
 const run = (from: Motion, target: ReturnType<typeof targetFor>, seconds: number) => {
   let now = from
@@ -119,8 +119,8 @@ describe('fitting the room around a sheet', () => {
 
 describe('moving between pages', () => {
   it('walks from one page to the next without a jump', () => {
-    expect(blend(SEATED, REPORT, 0)).toEqual(SEATED)
-    expect(blend(SEATED, REPORT, 1)).toEqual(REPORT)
+    expect(blend(SEATED, REPORT, 0)).toEqual({ ...SEATED, gone: 0 })
+    expect(blend(SEATED, REPORT, 1)).toEqual({ ...REPORT, gone: 0 })
     expect(blend(SEATED, REPORT, 0.5).shot).toBeCloseTo(2.5)
   })
   it('catches up with a story that moved on', () => {
@@ -128,5 +128,13 @@ describe('moving between pages', () => {
     for (let i = 0; i < 120; i++) now = follow(now, REPORT, 1 / 60)
     expect(now.shot).toBeCloseTo(4, 2)
     expect(now.fan).toBeCloseTo(1, 2)
+  })
+})
+
+describe('reading a report', () => {
+  it('looks down at the empty table once the visitor scrolls to the papers', () => {
+    expect(readingReport(0)).toMatchObject({ shot: 4, fan: 1, gone: 0 })
+    expect(readingReport(1)).toMatchObject({ shot: 3, gone: 1 })
+    expect(readingReport(3)).toEqual(readingReport(1))
   })
 })

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Caveat } from 'next/font/google'
 import Link from 'next/link'
 import { ConnectionNote } from '@/components/connection-note'
 import { RoomStage } from '@/components/room/room'
@@ -7,6 +8,9 @@ import { I18nProvider } from '@/lib/i18n/client'
 import { LOCALES } from '@/lib/i18n/config'
 import { clientTexts, getI18n } from '@/lib/i18n/server'
 import '../globals.css'
+
+// The interviewer's handwriting on the notes. It has Latin, Uzbek and Cyrillic letters.
+const hand = Caveat({ variable: '--font-hand', subsets: ['latin', 'latin-ext', 'cyrillic'], preload: false })
 
 export const generateStaticParams = () => LOCALES.map(lang => ({ lang }))
 
@@ -26,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   const { locale, t } = await getI18n()
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className="h-full antialiased">
+    <html lang={locale} data-scroll-behavior="smooth" className={`${hand.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale} t={clientTexts(t)}>
           <a href="#main" className="panel sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-2xl focus:p-3">

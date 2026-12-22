@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { answerAll, start, test } from './helpers'
+import { answerAll, start, test, tipFor } from './helpers'
 
 test('a guest goes from job description to saved report', async ({ page }) => {
   await page.goto('/')
@@ -14,7 +14,7 @@ test('a guest goes from job description to saved report', async ({ page }) => {
     }
     await page.getByLabel('Your answer').fill(`This is my answer to question ${n}.`)
     await page.getByRole('button', { name: 'Submit answer' }).click()
-    await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+    await expect(page.getByText(tipFor(n))).toBeVisible()
     if (n < 5) await page.getByRole('button', { name: 'Next question' }).click()
   }
 
@@ -24,7 +24,8 @@ test('a guest goes from job description to saved report', async ({ page }) => {
       await expect(page.getByRole('heading', { name })).toBeVisible()
     }
     await expect(page.getByText('Clear answers that need more evidence.')).toBeVisible()
-    await page.locator('summary', { hasText: 'Why does this role interest you?' }).click() // Opens what they wrote.
+    const last = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Why does this role interest you?' }) })
+    await last.getByRole('button', { name: 'Read Your Answer' }).click() // Turns the paper over to what they wrote.
     await expect(page.getByRole('paragraph').filter({ hasText: 'This is my answer to question 5.' })).toBeVisible()
   }
   await complete()

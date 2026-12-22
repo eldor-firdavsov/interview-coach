@@ -4,7 +4,7 @@ import Image, { type StaticImageData } from 'next/image'
 import { createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { clearArea } from './frame'
-import { blend, type Motion, SEATED, smooth } from './motion'
+import { blend, mix, type Motion, SEATED, smooth } from './motion'
 import morning from './pictures/morning.webp'
 import type { Posting } from './scene'
 import type { Sheet } from './sheet'
@@ -19,6 +19,8 @@ export type RoomView = {
   notes: () => { sheets: Sheet[]; current: number }
   /** The sheet the camera keeps clear of. */
   sheet?: RefObject<HTMLElement | null>
+  /** From 0 to 1, how far the view has turned down to the table, so the whole window shows it. */
+  lookDown?: () => number
 }
 
 const nothing: RoomView = {
@@ -64,11 +66,13 @@ export function RoomStage({ children }: { children: ReactNode }) {
 
     async function start() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return showPicture()
-      const { startRoom } = await import('./scene')
-      if (left) return
       const font = getComputedStyle(document.body).fontFamily
+      const hand = getComputedStyle(document.documentElement).getPropertyValue('--font-hand')
+      // Fonts arrive in parts, one per alphabet: this asks for the Latin, Cyrillic and Uzbek ones.
+      const [{ startRoom }] = await Promise.all([import('./scene'), document.fonts.load(`700 90px ${hand}`, 'AaЯяʻ8')])
+      if (left) return
       stop = startRoom({
-        container: holder.current!, fonts: { display: font, text: font },
+        container: holder.current!, fonts: { display: hand, text: font },
         posting: () => view.current.current.posting,
         notes: () => view.current.current.notes(),
         motion: dt => {
@@ -80,7 +84,9 @@ export function RoomStage({ children }: { children: ReactNode }) {
         clear: () => {
           const box = sheet()
           // Where the sheet lies before scrolling, so reading on doesn't move the camera.
-          return box && clearArea(innerWidth, innerHeight, { left: box.left, right: box.right, top: box.top + scrollY })
+          const area = box && clearArea(innerWidth, innerHeight, { left: box.left, right: box.right, top: box.top + scrollY })
+          const down = view.current.current.lookDown?.() ?? 0
+          return area && { x: mix(area.x, 0, down), y: mix(area.y, 0, down), width: mix(area.width, 1, down), height: mix(area.height, 1, down) }
         },
         covered: () => {
           const box = sheet()

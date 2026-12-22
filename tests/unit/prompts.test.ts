@@ -73,3 +73,9 @@ test('scoring is fair to short, honest answers', () => {
   expect(prompts.score.instructions).toMatch(/never lower a score for/i)
   expect(prompts.report.instructions).toContain('overallScore: 6,') // 8, 7, 3, 6 and 5 average 5.8.
 })
+
+test('the report prompt names the interview language in its instructions, for every field', () => {
+  const uz = reportPrompt({ ...job, answers: answers.map(a => ({ ...a, question: 'Bu ishda nimani qilasiz?' })) })
+  expect(uz.instructions).toMatch(/^Write every field.*in Uzbek/m)
+  expect(uz.instructions).toMatch(/strengths and weakSpots.*Uzbek/)
+})

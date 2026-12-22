@@ -1,4 +1,11 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { TEXTS } from '@/lib/ai/mock'
+
+/** The stand-in AI's tip on the answer to question `n`, in English. */
+/** Waits until the whole report has been written and saved. */
+export const reportWritten = (page: Page) => expect(page.locator('[aria-busy="false"]').getByText('Clear answers that need more evidence.')).toBeVisible({ timeout: 15_000 })
+
+export const tipFor = (n: number) => TEXTS.en.tips[n - 1]
 
 /** Gives a page its own IP address, so tests don't use up each other's daily guest limit. */
 export async function ownAddress(page: Page) {
@@ -25,11 +32,11 @@ export async function answerAll(page: Page, expectReport = true) {
     await expect(page.getByText(`Question ${n} of 5`)).toBeVisible()
     await page.getByLabel('Your answer').fill(`This is my answer to question ${n}.`)
     await page.getByRole('button', { name: 'Submit answer' }).click()
-    await expect(page.getByText('Add a number that shows the result.')).toBeVisible()
+    await expect(page.getByText(tipFor(n))).toBeVisible()
     if (n < 5) await page.getByRole('button', { name: 'Next question' }).click()
   }
   await page.getByRole('link', { name: 'See your report' }).click()
-  if (expectReport) await expect(page.getByRole('heading', { name: 'Practice next' })).toBeVisible()
+  if (expectReport) await reportWritten(page)
 }
 
 const INBOX = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324'

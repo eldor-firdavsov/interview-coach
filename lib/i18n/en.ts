@@ -22,7 +22,7 @@ export type Dictionary = {
   }
   report: Record<
     'title' | 'anyTitle' | 'example' | 'writing' | 'ready' | 'reading' | 'worked' | 'heldBack'
-    | 'stronger' | 'practice' | 'answers' | 'question' | 'guest' | 'guestLink' | 'another' | 'all' | 'try', string>
+    | 'stronger' | 'practice' | 'answers' | 'question' | 'guest' | 'guestLink' | 'another' | 'all' | 'try' | 'turn' | 'back', string>
   dashboard: Record<'title' | 'new' | 'signOut' | 'empty' | 'trend' | 'trendSoon' | 'all' | 'continue' | 'untitled' | 'chart', string>
   signIn: Record<
     'title' | 'text' | 'guest' | 'google' | 'email' | 'send'
@@ -90,7 +90,7 @@ export const en: Dictionary = {
     worked: 'What worked', heldBack: 'What held you back', stronger: 'A stronger answer to question {n}',
     practice: 'Practice next', answers: 'Your answers', question: 'Question {n}',
     guest: 'This report is only on this device for now.', guestLink: 'Sign In to Save It',
-    another: 'Practice Again', all: 'See All Interviews', try: 'Try It Yourself',
+    another: 'Practice Again', all: 'See All Interviews', try: 'Try It Yourself', turn: 'Read Your Answer', back: 'Turn It Back',
   },
   dashboard: {
     title: 'Your interviews', new: 'New Interview', signOut: 'Sign Out',

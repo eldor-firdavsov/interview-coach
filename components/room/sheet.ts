@@ -47,7 +47,7 @@ function layout(g: CanvasRenderingContext2D, sheet: Sheet, fonts: Fonts): Line[]
   }
 
   const score: Line = { y: 600, height: 440, draw: c => {
-    c.font = `800 520px ${fonts.display}`
+    c.font = `700 560px ${fonts.display}`
     c.fillText(String(sheet.score), 70, 600)
     const end = 70 + c.measureText(String(sheet.score)).width
     c.font = `600 60px ${fonts.text}`
@@ -56,19 +56,19 @@ function layout(g: CanvasRenderingContext2D, sheet: Sheet, fonts: Fonts): Line[]
   } }
 
   // Long tips are set smaller, so the whole tip always fits on the page.
-  let size = 62
+  let size = 84
   let lines: string[] = []
   do {
     size -= 4
-    g.font = `600 ${size}px ${fonts.text}`
+    g.font = `600 ${size}px ${fonts.display}`
     lines = wrap(sheet.tip, WIDTH, s => g.measureText(s).width)
-  } while (size > 26 && lines.length * size * 1.45 > (sheet.note ? 380 : 600))
-  const tip = lines.map((line, i) => text(line, `600 ${size}px ${fonts.text}`, 810 + i * size * 1.45, size * 1.5))
+  } while (size > 34 && lines.length * size * 1.45 > (sheet.note ? 380 : 600))
+  const tip = lines.map((line, i) => text(line, `600 ${size}px ${fonts.display}`, 810 + i * size * 1.45, size * 1.5))
 
-  g.font = `400 38px ${fonts.text}`
+  g.font = `500 48px ${fonts.display}`
   const noteTop = 810 + lines.length * size * 1.45 + 70
   const note = wrap(sheet.note ?? '', WIDTH, s => g.measureText(s).width)
-    .map((line, i) => text(line, `400 38px ${fonts.text}`, noteTop + i * 60, 60))
+    .map((line, i) => text(line, `500 48px ${fonts.display}`, noteTop + i * 62, 62))
   return [heading, score, ...tip, ...note]
 }
 

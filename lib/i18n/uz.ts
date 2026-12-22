@@ -55,7 +55,7 @@ export const uz: Dictionary = {
     worked: 'Nima yaxshi chiqdi', heldBack: 'Nima xalaqit berdi', stronger: '{n}-savolga kuchliroq javob',
     practice: 'Endi nimani mashq qilish kerak', answers: 'Javoblaringiz', question: '{n}-savol',
     guest: 'Hozircha bu hisobot faqat shu qurilmada.', guestLink: 'Kirib, hisobotni saqlash',
-    another: 'Yana mashq qilish', all: 'Barcha suhbatlarim', try: 'Oʻzingiz sinab koʻring',
+    another: 'Yana mashq qilish', all: 'Barcha suhbatlarim', try: 'Oʻzingiz sinab koʻring', turn: 'Javobingizni oʻqish', back: 'Orqaga oʻgirish',
   },
   dashboard: {
     title: 'Suhbatlarim', new: 'Yangi suhbat', signOut: 'Chiqish',

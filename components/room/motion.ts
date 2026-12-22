@@ -3,6 +3,8 @@ export type Motion = {
   shot: number; day: number
   /** Each of these runs from 0 to 1. */
   sit: number; pen: number; write: number; turn: number; fan: number
+  /** How far the pages have slid off the table toward the visitor, from 0 to 1. */
+  gone?: number
 }
 
 export type Phase = 'answering' | 'writing' | 'scored'
@@ -36,6 +38,7 @@ export const REPORT: Motion = { shot: 4, day: 4, sit: 1, pen: 0, write: 1, turn:
 export const blend = (from: Motion, to: Motion, part: number): Motion => ({
   shot: mix(from.shot, to.shot, part), day: mix(from.day, to.day, part), sit: mix(from.sit, to.sit, part), pen: mix(from.pen, to.pen, part),
   write: mix(from.write, to.write, part), turn: mix(from.turn, to.turn, part), fan: mix(from.fan, to.fan, part),
+  gone: mix(from.gone ?? 0, to.gone ?? 0, part),
 })
 export const follow = (now: Motion, target: Motion, dt: number) => blend(now, target, 1 - Math.exp(-6 * dt))
 
@@ -95,6 +98,12 @@ export function takeSeat(now: Motion, { ready, level, busy }: FormState, dt: num
 export const readingBack = (time: number): Motion => ({
   ...REPORT, day: mix(2.4, 4, smooth(0, 7, time)), shot: mix(3.55, 4, smooth(0, 4, time)), fan: smooth(0.8, 4, time),
 })
+
+/** A report, `scrolled` of the way to its papers: the pages come off the table and the view turns down to the empty wood. */
+export function readingReport(scrolled: number): Motion {
+  const p = smooth(0, 1, scrolled)
+  return { ...REPORT, shot: 4 - p, gone: p }
+}
 
 /** A slow walk around the room, there and back. */
 const stroll = (time: number) => 0.18 - 0.18 * Math.cos(time * 0.16)

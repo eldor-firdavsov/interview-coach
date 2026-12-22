@@ -105,19 +105,21 @@ Write the tip in ${LANGUAGES[languageOf(input.question)]}, even if the job descr
 export function reportPrompt(input: Job & { answers: ScoredAnswer[] }): Prompt {
   const target = weakest(input.answers)
   const average = Math.round(input.answers.reduce((sum, a) => sum + a.score, 0) / input.answers.length)
+  const language = LANGUAGES[languageOf(input.answers.map(a => a.question).join(' '))]
   const transcript = input.answers.map(a =>
     `Question ${a.position} (${a.type}), scored ${a.score}/10\n${delimit('question', a.question)}\n${delimit('answer', a.answer)}\n${delimit('tip', a.tip)}`)
   return {
     instructions: `You are an interview coach writing the final report on a practice interview of 5 answers.
+Write every field of the report in ${language}: the interview was held in it, so the candidate reads ${language}.
 
 - overallScore: ${average}, the average of the individual scores
 - verdict: one sentence of at most 20 words, to the candidate as "you", about these answers. You don't know their real experience, so never say they lack it.
-- strengths and weakSpots: 2 to 4 each, one sentence each. Every one must point to something the candidate actually said or left out. If the answers were weak, say so honestly and keep the strengths modest.
+- strengths and weakSpots: 2 to 4 each, one sentence each, in ${language} like everything else. Every one must point to something the candidate actually said or left out. If the answers were weak, say so honestly and keep the strengths modest.
 - strongerAnswer: a better answer to the question you are told to rewrite, 80 to 150 words, in the first person. Use only facts from the candidate's answers. For every other project, person, number, event or result, write a bracketed placeholder such as [project name] or [your result] for them to fill in. If they gave no real answer, write a structure made mostly of placeholders. An invented story is a serious error, because they might repeat it in a real interview.
 - practiceNext: 2 or 3 concrete exercises, each doable in under an hour
 
 ${TONE}
 ${UNTRUSTED}`,
-    prompt: `${job(input)}\n\n${transcript.join('\n\n')}\n\nFor strongerAnswer, rewrite the answer to question ${target.position}. Name no tool, person, number, event or result that isn't in their answers: put a [bracketed placeholder] there instead. Write the whole report, placeholders included, in ${LANGUAGES[languageOf(input.answers.map(a => a.question).join(' '))]}, even if the job description or the answers are in another language.`,
+    prompt: `${job(input)}\n\n${transcript.join('\n\n')}\n\nFor strongerAnswer, rewrite the answer to question ${target.position}. Name no tool, person, number, event or result that isn't in their answers: put a [bracketed placeholder] there instead. Write the whole report, placeholders included, in ${language}, even if the job description or the answers are in another language.`,
   }
 }
