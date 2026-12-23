@@ -5,7 +5,7 @@ import { ConnectionNote } from '@/components/connection-note'
 import { RoomStage } from '@/components/room/room'
 import { SiteHeader } from '@/components/site-header'
 import { I18nProvider } from '@/lib/i18n/client'
-import { LOCALES } from '@/lib/i18n/config'
+import { LOCALE_NAMES, LOCALES } from '@/lib/i18n/config'
 import { clientTexts, getI18n } from '@/lib/i18n/server'
 import { SITE } from '@/lib/site'
 import '../globals.css'
@@ -44,6 +44,10 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
             <footer className="flex flex-wrap gap-x-7 bg-room px-5 py-2 text-[0.9375rem] text-white md:px-10">
               <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t.nav.privacy}</Link>
               <a href="https://github.com/eldor-firdavsov/interview-coach" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">GitHub</a>
+              {/* Plain links, because crawlers can't use the language menu. */}
+              {LOCALES.map(l => (
+                <a key={l} href={`/${l}`} hrefLang={l} lang={l} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{LOCALE_NAMES[l]}</a>
+              ))}
             </footer>
           </RoomStage>
           <ConnectionNote />

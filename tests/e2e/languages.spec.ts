@@ -66,3 +66,13 @@ test('the interviewer greets the visitor and leads into the next question', asyn
   await page.getByRole('button', { name: 'Next question' }).click()
   await expect(page.getByRole('heading', { name: "Let's stay with your experience for a moment." })).toBeVisible()
 })
+
+test('the footer links to every language, so search engines can follow them', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  for (const [name, address] of [['English', '/en'], ['Русский', '/ru'], ['Oʻzbekcha', '/uz']]) {
+    await expect(footer.getByRole('link', { name })).toHaveAttribute('href', address)
+  }
+  await footer.getByRole('link', { name: 'Oʻzbekcha' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uz')
+})
